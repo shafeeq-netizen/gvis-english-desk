@@ -27,7 +27,7 @@ header select{background:#fff;color:var(--ink);border:0;border-radius:6px;paddin
 header .who{font-size:13px;text-align:right}
 header button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:6px;padding:6px 12px;cursor:pointer}
 nav{display:flex;gap:4px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
-nav button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;cursor:pointer;color:var(--muted);font-weight:600;white-space:nowrap}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 10px;font-size:14px;cursor:pointer;color:var(--muted);font-weight:600;white-space:nowrap}
 nav button.on{color:var(--navy);border-bottom-color:var(--navy)}
 main{max-width:1400px;margin:0 auto;padding:20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px}
@@ -89,16 +89,30 @@ dialog .db{padding:18px;max-height:65vh;overflow:auto}
 dialog .df{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
 tr.rowbad td{background:#FFF5F5}
 .pill{font-size:12px;padding:2px 8px;border-radius:999px;background:#EDF2F7;color:var(--muted)}
+.ps{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;color:#2C5282;background:#E6EEF8;border:1px solid #C9D8EC;border-radius:6px;padding:2px 7px;margin-right:8px;vertical-align:middle}
+.dash-hero{background:linear-gradient(120deg,#1F3A5F,#2C5282 60%,#2F6F8F);color:#fff;border-radius:14px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.dh-k{font-size:11px;letter-spacing:1.2px;opacity:.8;font-weight:700}
+.dh-r{display:flex;gap:12px;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:4px solid var(--navy)}
+.kpi b{display:block;font-size:28px;line-height:1.1;color:var(--navy)} .kpi span{font-size:12.5px;color:var(--muted)} .kpi small{display:block;font-size:12px;margin-top:4px;font-weight:600}
+.up{color:var(--ok)} .down{color:var(--bad)}
+.skbar{display:grid;grid-template-columns:120px 1fr 52px;gap:10px;align-items:center;margin:9px 0;font-size:13.5px}
+.skbar .tr{height:14px;background:#EDF2F7;border-radius:7px;position:relative;overflow:hidden}
+.skbar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:7px} .skbar .tr em{position:absolute;top:-2px;bottom:-2px;width:2px;background:#B7791F}
+.act{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px} .act:last-child{border-bottom:0}
+.act .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;font-size:15px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .chartbox{position:relative;height:320px}
 .heat td{font-size:12px;font-weight:600}
 .print-only{display:none}
 .rc td,.rc th{white-space:normal;text-align:left}.rc th{position:static}
 @media (max-width:900px){.grid2{grid-template-columns:1fr}}
-@media print{@page{size:A4 landscape;margin:8mm} body{background:#fff} header,nav,footer,#anFilters .tools,#toast{display:none!important}
+@media print{@page{size:A4 landscape;margin:8mm} .dash-hero .btn{display:none} body{background:#fff} header,nav,footer,#anFilters .tools,#toast{display:none!important}
   main{max-width:none;padding:0} .card{break-inside:avoid;border-color:#bbb} .print-only{display:block} .grid2{grid-template-columns:1fr 1fr}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+@media (min-width:701px){nav{flex-wrap:wrap}}
 @media (max-width:700px){header{gap:8px;padding:8px 10px} header img{height:32px} header .t1{font-size:14px} header .t2,header .who span{display:none} main{padding:12px} .field select,.field input{min-width:120px}}
 </style>
 </head>
@@ -111,7 +125,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
     <h1>GVIS English Desk</h1>
     <div class="sub">Grace Valley Indian School, Al Ain · English Department</div>
     <form id="loginForm">
-      <label class="field">Email<input type="email" id="liEmail" required autocomplete="username"></label>
+      <label class="field">Username or email<input type="text" id="liEmail" required autocomplete="username" autocapitalize="none" placeholder="e.g. noufiya"></label>
       <label class="field">Password<input type="password" id="liPass" required autocomplete="current-password"></label>
       <button class="btn" type="submit">Sign in</button>
       <div class="err" id="liErr"></div>
@@ -136,6 +150,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
       <button type="button" class="lnk" data-go="login">Back to sign in</button>
     </form>
     <form id="newPassForm" class="hidden">
+      <div class="note" id="npNote" style="display:none;text-align:left">Welcome! You signed in with a <b>temporary password</b>. Please choose your own password to continue.</div>
       <label class="field">New password (min 8)<input type="password" id="npPass" minlength="8" required autocomplete="new-password"></label>
       <button class="btn" type="submit">Save new password</button>
       <div class="err" id="npErr"></div>
@@ -163,28 +178,43 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
     <button id="signOut">Sign out</button>
   </header>
   <nav id="nav">
-    <button data-v="dash" class="on">Dashboard</button>
-    <button data-v="marks">Marks (PA1–TE2)</button>
-    <button data-v="lsrw">LSRW &amp; Skills</button>
-    <button data-v="analytics">📊 ADEK Analytics</button>
-    <button data-v="interv">🎯 Intervention Desk</button>
-    <button data-v="students" data-coord>Name List, Divisions &amp; Students</button>
-    <button data-v="staff" data-coord>Staff &amp; Classes</button>
+    <button data-v="dash" class="on">Overview</button>
+    <button data-v="marks">Attainment · PA/TE</button>
+    <button data-v="lsrw">Skills · LSRW</button>
+    <button data-v="analytics">Progress &amp; SEF</button>
+    <button data-v="interv">Support &amp; Intervention</button>
+    <button data-v="reports">Student Reports</button>
+    <button data-v="students" data-coord>Student Records</button>
+    <button data-v="staff" data-coord>Staff &amp; Divisions</button>
     <button data-v="settings" data-coord>Settings</button>
   </nav>
   <main>
     <!-- DASHBOARD -->
     <section id="v-dash">
-      <div class="card"><h2 id="hello">Welcome</h2><div class="sub">Entry progress for your classes in the selected year.</div>
-        <div class="stat" id="dashStats"></div></div>
-      <div class="card"><h2>Class progress</h2><div class="sub">Share of marks entered so far, by class.</div>
-        <div class="tblwrap"><table id="dashTbl"></table></div></div>
+      <div class="dash-hero">
+        <div><div class="dh-k">ENGLISH DEPARTMENT · PERFORMANCE OVERVIEW · ADEK PS1 STUDENTS' ACHIEVEMENT</div><h2 id="hello" style="color:#fff;margin:2px 0 2px;font-size:22px">Welcome</h2>
+          <div id="dashScope" style="opacity:.85;font-size:13px"></div></div>
+        <div class="dh-r"><div id="dashStatus"></div><button class="btn alt" id="dashPrint" style="background:#fff">🖨 Print</button></div>
+      </div>
+      <div class="kpis" id="dashKpi"></div>
+      <div class="grid2">
+        <div class="card"><h2>Attainment trend</h2><div class="sub">% Meeting (ME) and Above (AE) expectations in each assessment, against ADEK benchmarks (dashed).</div><div class="chartbox"><canvas id="dbTrend"></canvas></div></div>
+        <div class="card"><h2>Attainment by ADEK phase</h2><div class="sub" id="dbPhaseSub"></div><div class="chartbox"><canvas id="dbPhase"></canvas></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>Status by grade</h2><div class="sub">ADEK status of each grade in each assessment (from your ME/AE rules).</div><div class="tblwrap"><table id="dbHeat" class="heat"></table></div></div>
+        <div class="card"><h2>Skills snapshot</h2><div class="sub">% of students meeting expectations or above (ME, 50%+ of the rubric total) in each skill.</div><div id="dbSkills"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>Intervention &amp; actions</h2><div class="sub">What needs attention now.</div><div id="dbActions"></div></div>
+        <div class="card"><h2>Data entry progress</h2><div class="sub">Marks entered for assessments already started, by division.</div><div class="tblwrap" style="max-height:420px"><table id="dashTbl"></table></div></div>
+      </div>
     </section>
 
     <!-- MARKS -->
     <section id="v-marks" class="hidden">
       <div class="card">
-        <h2>Marks entry · PA1 to TE2</h2>
+        <h2><span class="ps">PS1 · Attainment</span>Attainment · PA1 to TE2</h2>
         <div class="sub">Type a mark and move on with Tab or Enter. It saves automatically. Type <b>AB</b> for absent.</div>
         <div class="row">
           <label class="field">Class<select id="mkClass"></select></label>
@@ -205,7 +235,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
     <!-- LSRW -->
     <section id="v-lsrw" class="hidden">
       <div class="card">
-        <h2>LSRW &amp; Skills · GVIS rubric</h2>
+        <h2><span class="ps">PS1 · Attainment &amp; Learning skills</span>Skills Assessment · LSRW &amp; rubric skills</h2>
         <div class="sub">4 criteria × 5 marks = Attainment level /20. Total and band are calculated for you.</div>
         <div class="row">
           <label class="field">Class<select id="skClass"></select></label>
@@ -228,14 +258,14 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
         </div>
       </div>
       <div class="tblwrap"><table id="skTbl"></table></div>
-      <div class="legend"><span>GVIS bands:</span><span class="chip b-Basic">Basic 0–5</span><span class="chip b-Emerging">Emerging 6–10</span><span class="chip b-Developing">Developing 11–15</span><span class="chip b-Mastery">Mastery 16–20</span><span>· Avg = average of tasks entered</span></div>
+      <div class="legend" id="skLegend"></div>
     </section>
 
     <!-- ANALYTICS -->
     <section id="v-analytics" class="hidden">
       <div class="print-only" style="display:none" id="anPrintHead"></div>
       <div class="card" id="anFilters">
-        <h2>ADEK inspection analytics · English</h2>
+        <h2><span class="ps">PS1 · Progress · PS6 · Self-evaluation</span>Progress &amp; Self-Evaluation · English</h2>
         <div class="sub">Attainment against curriculum expectations (ME/AE), progress across assessments, class and group comparisons, and skills. Dashed lines show the ADEK benchmarks from your class-status rules.</div>
         <div class="row">
           <label class="field">Grade<select id="anGrade"></select></label>
@@ -249,7 +279,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
         <div class="card"><h2>Attainment trend · PA1 → TE2</h2><div class="sub">% of students Meeting (ME) and Above (AE) expectations in each assessment.</div><div class="chartbox"><canvas id="chTrend"></canvas></div></div>
         <div class="card"><h2>Class comparison</h2><div class="sub" id="chClassSub"></div><div class="chartbox"><canvas id="chClass"></canvas></div></div>
         <div class="card"><h2>Student groups</h2><div class="sub">ADEK checks that all groups make similar progress: boys and girls, SEND and G&amp;T students.</div><div class="chartbox"><canvas id="chGroups"></canvas></div></div>
-        <div class="card"><h2>Skills · LSRW &amp; others</h2><div class="sub">% of students in line or above expectations (Developing + Mastery) and % at Mastery, using each student's average across tasks.</div><div class="chartbox"><canvas id="chSkills"></canvas></div></div>
+        <div class="card"><h2>Skills · LSRW &amp; others</h2><div class="sub">% of students meeting expectations or above (ME) and above expectations (AE), using each student's average across tasks.</div><div class="chartbox"><canvas id="chSkills"></canvas></div></div>
       </div>
       <div class="card"><h2>Inspection summary · class status by assessment</h2><div class="sub">Status of each class using your ME/AE rules. ME% / AE% are shown under each status.</div><div class="tblwrap"><table id="anHeat" class="heat"></table></div></div>
       <div class="card"><h2>Key observations</h2><div class="sub">Written automatically from the data for the selected filters, as a starting point for your self-evaluation (SEF).</div><ul id="anObs" style="margin:0;padding-left:20px;line-height:1.7"></ul></div>
@@ -258,7 +288,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
     <!-- INTERVENTION -->
     <section id="v-interv" class="hidden">
       <div class="card">
-        <h2>🎯 Intervention Desk · English 3–12</h2>
+        <h2><span class="ps">PS5 · Care, guidance &amp; support</span>Support &amp; Intervention · English 3–12</h2>
         <div class="sub">Find students who need support, enrol them, follow the month-wise year plan, record LSRW progress every month, and produce ADEK benchmark evidence and Term 1 / Term 2 progress report cards. Bands: <b>BE</b> below ME · <b>ME</b> Meeting · <b>AE</b> Above expectations.</div>
         <div class="task-tabs" id="ivTabs"></div>
         <div class="row" style="margin-top:12px">
@@ -275,7 +305,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
     <!-- STUDENTS -->
     <section id="v-students" class="hidden">
       <div class="card">
-        <h2>Name list upload</h2>
+        <h2><span class="ps">Student records</span>Name list upload</h2>
         <div class="sub">Upload for the <b>whole school</b> (file has Grade and Section columns) or for <b>one division</b> (choose the grade and division; the file needs only SL No and names – the division template comes filled with the current list). Students are matched by <b>name within the grade</b>, so re-uploading updates SL No and details and moves students between divisions without losing marks.</div>
         <div class="row">
           <label class="field">Upload for<select id="nlScope"><option value="div">One division</option><option value="all">Whole school / several divisions</option></select></label>
@@ -322,12 +352,26 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
 
     <!-- STAFF -->
     <section id="v-staff" class="hidden">
-      <div class="card"><h2>Divisions &amp; English teachers</h2>
+      <div class="card"><h2><span class="ps">PS6 · Leadership &amp; management</span>Divisions &amp; English teachers</h2>
         <div class="sub">Type or change the English teacher for each division and press Save. The name appears on class lists, printed records and analytics. Every change is kept in the history.</div>
         <div class="tblwrap"><table id="dvTbl"></table></div><datalist id="staffNames"></datalist></div>
-      <div class="card"><h2>Staff &amp; class access</h2>
+      <div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">Staff &amp; class access</h2><div class="tools"><button class="btn ghost" id="stfTpl">⬇ Staff list template</button><label class="btn alt" style="display:inline-flex;align-items:center">⬆ Import staff list<input type="file" id="stfImp" accept=".xlsx,.xls,.csv" hidden></label><button class="btn" id="addStaffBtn">➕ Add staff</button></div></div>
         <div class="sub">Approve new accounts and choose a role. <b>Teacher</b>: only their ticked classes. <b>HOD</b> and <b>Coordinator</b>: full edit access to all classes, name lists, staff and settings.</div>
         <div class="tblwrap"><table id="sfTbl"></table></div></div>
+    </section>
+
+    <!-- PROGRESS REPORTS -->
+    <section id="v-reports" class="hidden">
+      <div class="card">
+        <h2><span class="ps">PS3 · Assessment &amp; reporting</span>Student Reports · English</h2>
+        <div class="sub">One page per student with PA/TE results, skill bands, <b>strengths</b> and <b>next steps</b> written automatically from the rubric marks. Open <b>View</b> to read or edit the teacher's comment before printing.</div>
+        <div class="row">
+          <label class="field">Class<select id="rpClass"></select></label>
+          <label class="field">Report for<select id="rpTerm"><option value="Y">Whole year so far</option><option value="1">Term 1 (PA1, PA2, TE1)</option><option value="2">Term 2 (PA3, PA4, TE2)</option></select></label>
+          <div class="tools"><button class="btn" id="rpPrintAll">🖨 Print all reports (class)</button></div>
+        </div>
+      </div>
+      <div class="tblwrap"><table id="rpTbl"></table></div>
     </section>
 
     <!-- SETTINGS -->
@@ -340,6 +384,10 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
         <div id="setAn"></div></div>
       <div class="card"><h2>Skill rubrics · criteria names</h2><div class="sub">Each skill has 4 criteria marked out of 5. You can rename criteria here.</div>
         <div class="tblwrap"><table id="setSkills"></table></div></div>
+          <div class="card"><h2>Full backup</h2><div class="sub">Downloads everything for the selected year in one colourful Excel file: students, divisions &amp; teachers, PA/TE marks, skill rubric scores, intervention plans and monthly entries, staff and settings. Do this at the end of every term and before starting a new year.</div>
+        <button class="btn" id="bkBtn">⬇ Download full backup (Excel)</button> <span class="save-state" id="bkState"></span></div>
+      <div class="card"><h2>Academic years</h2><div class="sub">Start a new year at the end of the year. Settings are copied, students move up one grade (Grade 12 become alumni), open intervention plans carry forward, and the old year is kept read-only.</div>
+        <div id="yrMgr"></div></div>
     </section>
   </main>
   <footer>GVIS English Desk · Phase 2 · Data stored securely; each teacher sees only their assigned classes.</footer>
@@ -366,9 +414,20 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 let toastT;
 function toast(msg, ms = 2600){ const t=$('#toast'); t.textContent=msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.add('hidden'), ms); }
 function show(id){ ['#authView','#pendingView','#appView'].forEach(x=>$(x).classList.toggle('hidden', x!==id)); }
-function gvisBand(t){ if(t==null) return ''; return t<=5?'Basic':t<=10?'Emerging':t<=15?'Developing':'Mastery'; }
+const ADEK6=['Outstanding','Very Good','Good','Acceptable','Weak'];
+const TIER3_PCT=35;
+const BANDC={Outstanding:'#C6F6D5','Very Good':'#D4EDDA',Good:'#E2F0FB',Acceptable:'#FEFCBF',Weak:'#FED7D7','Very Weak':'#FEB2B2'};
+const BSHORT={Outstanding:'O','Very Good':'VG',Good:'G',Acceptable:'A',Weak:'W','Very Weak':'VW'};
+function bandsDesc(){ const b=(S.bands&&S.bands.length?S.bands:[{band:'Outstanding',min_pct:90},{band:'Very Good',min_pct:80},{band:'Good',min_pct:70},{band:'Acceptable',min_pct:50},{band:'Weak',min_pct:0}]).filter(x=>x.band!=='Very Weak'); return [...b].sort((x,y)=>Number(y.min_pct)-Number(x.min_pct)); }
+function gvisBand(t){ if(t==null||t==='') return ''; const p=Number(t)/20*100; for(const b of bandsDesc()){ if(p>=Number(b.min_pct)) return b.band; } return 'Weak'; }
+const bandCls = b => b?'a-'+b.replace(/\s/g,''):'';
+const skMin = pct => Math.ceil(Number(pct)/100*20-1e-9);
+function bandRanges20(){ const L=bandsDesc(); return L.map((b,i)=>{ const lo=skMin(b.min_pct), hi=i?skMin(L[i-1].min_pct)-1:20; return {band:b.band,lo,hi}; }); }
+function bandLegendHTML(){ return bandRanges20().map(r=>`<span class="chip ${bandCls(r.band)}">${r.band} ${r.lo}–${r.hi}</span>`).join(''); }
+function bandLegendText(){ return bandRanges20().map(r=>`${r.band} ${r.lo}–${r.hi}`).join(' · '); }
+const weakPct = () => TIER3_PCT;
 function adekBand(pct){ if(pct==null) return ''; for(const b of S.bands){ if(pct>=Number(b.min_pct)) return b.band; } return S.bands.at(-1)?.band||''; }
-const chipG = t => t==null?'':`<span class="chip b-${gvisBand(t)}">${gvisBand(t)}</span>`;
+const chipG = t => t==null?'':`<span class="chip ${bandCls(gvisBand(t))}">${gvisBand(t)}</span>`;
 const chipA = p => { const b=adekBand(p); return b?`<span class="chip a-${b.replace(/\s/g,'')}">${b}</span>`:''; };
 const classLabel = c => `Grade ${c.grade} – ${c.section}`;
 const sortClasses = a => a.sort((x,y)=>x.grade-y.grade||x.section.localeCompare(y.section));
@@ -377,6 +436,10 @@ function readSheet(file){ return new Promise((res,rej)=>{ const fr=new FileReade
 function dialog(title, bodyHtml, buttons){ $('#dlgH').textContent=title; $('#dlgB').innerHTML=bodyHtml; const f=$('#dlgF'); f.innerHTML='';
   buttons.forEach(b=>{ const el=document.createElement('button'); el.className='btn '+(b.cls||''); el.textContent=b.label; el.onclick=async()=>{ if(b.run){ el.disabled=true; const keep=await b.run(); el.disabled=false; if(keep) return; } $('#dlg').close(); }; f.appendChild(el); });
   $('#dlg').showModal(); }
+const USER_DOMAIN='staff.gvisdesk.app';
+const toLogin=v=>{ const t=String(v||'').trim().toLowerCase(); if(t.includes('@')) return t; const u=t.replace(/[^a-z0-9._-]/g,''); return u?`${u}@${USER_DOMAIN}`:''; };
+const showLogin=e=>String(e||'').endsWith('@'+USER_DOMAIN)?String(e).split('@')[0]:String(e||'');
+const nameToUser=n=>String(n||'').toLowerCase().replace(/^(mr|mrs|ms|miss|dr)\.?\s+/,'').replace(/[^a-z0-9]/g,'');
 const yn = v => /^(y|yes|true|1)$/i.test(String(v).trim());
 
 /* ---------- state ---------- */
@@ -388,7 +451,7 @@ const ROLE_LABEL={pending:'Pending approval',teacher:'Teacher',hod:'Head of Depa
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>authForm(b.dataset.go));
 function authForm(which){ ['login','signup','reset','newPass'].forEach(f=>$('#'+f+'Form').classList.toggle('hidden', f!==which)); }
 $('#loginForm').onsubmit=async e=>{ e.preventDefault(); $('#liErr').textContent='';
-  const {error}=await sb.auth.signInWithPassword({email:$('#liEmail').value.trim(), password:$('#liPass').value});
+  const {error}=await sb.auth.signInWithPassword({email:toLogin($('#liEmail').value), password:$('#liPass').value});
   if(error) $('#liErr').textContent = error.message.includes('confirm')?'Please confirm your email first (check your inbox).':'Email or password is not correct.'; };
 $('#signupForm').onsubmit=async e=>{ e.preventDefault(); $('#suErr').textContent='';
   const {data,error}=await sb.auth.signUp({email:$('#suEmail').value.trim(), password:$('#suPass').value, options:{data:{full_name:$('#suName').value.trim()}, emailRedirectTo:location.origin+location.pathname}});
@@ -399,7 +462,8 @@ $('#resetForm').onsubmit=async e=>{ e.preventDefault();
   $('#rsErr').style.color=error?'var(--bad)':'var(--ok)'; $('#rsErr').textContent=error?error.message:'If this email has an account, a reset link has been sent.'; };
 $('#newPassForm').onsubmit=async e=>{ e.preventDefault();
   const {error}=await sb.auth.updateUser({password:$('#npPass').value});
-  if(error){ $('#npErr').textContent=error.message; return; } toast('Password updated.'); boot(); };
+  if(error){ $('#npErr').textContent=error.message; return; }
+  await sb.rpc('clear_my_temp_password'); recovering=false; $('#npNote').style.display='none'; toast('Password updated.'); boot(); };
 $('#signOut').onclick=$('#pendingOut').onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
 
 let recovering=false;
@@ -410,6 +474,7 @@ async function boot(){
   if(!session){ show('#authView'); authForm('login'); return; }
   const {data:me}=await sb.from('staff').select('*').eq('id',session.user.id).maybeSingle();
   if(!me || me.role==='pending' || me.role==='disabled'){ show('#pendingView'); return; }
+  if(me.must_change_password){ show('#authView'); authForm('newPass'); $('#npNote').style.display='block'; return; }
   S.me=me; show('#appView');
   $('#whoName').textContent=me.full_name||me.email; $('#whoRole').textContent=ROLE_LABEL[me.role]||'Teacher';
   document.querySelectorAll('[data-coord]').forEach(b=>b.classList.toggle('hidden',!isCoord()));
@@ -429,7 +494,7 @@ async function loadYear(){
     sb.from('band_settings').select('*').eq('year_id',y).order('min_pct',{ascending:false}),
     sb.from('analysis_settings').select('*').eq('year_id',y).maybeSingle()]);
   S.classes=sortClasses(c.data||[]); S.comps=cp.data||[]; S.skills=sk.data||[]; S.bands=bd.data||[];
-  S.an=an.data||{me_pct:50,ae_pct:75,status_rules:[{status:'Outstanding',basis:'AE',min:75},{status:'Very Good',basis:'AE',min:51},{status:'Good',basis:'ME',min:75},{status:'Acceptable',basis:'ME',min:51},{status:'Weak',basis:'ME',min:25},{status:'Very Weak',basis:'ME',min:0}]};
+  S.an=an.data||{me_pct:50,ae_pct:75,status_rules:[{status:'Outstanding',basis:'AE',min:75},{status:'Very Good',basis:'AE',min:51},{status:'Good',basis:'ME',min:75},{status:'Acceptable',basis:'ME',min:51},{status:'Weak',basis:'ME',min:0}]};
   const opts=S.classes.length?S.classes.map(c=>`<option value="${c.id}">${classLabel(c)}${c.teacher_name?' · '+esc(c.teacher_name):''}</option>`).join(''):'<option value="">No classes assigned</option>';
   $('#mkClass').innerHTML=opts; $('#skClass').innerHTML=opts;
 }
@@ -439,7 +504,7 @@ $('#nav').onclick=e=>{ const b=e.target.closest('button'); if(b) go(b.dataset.v)
 function go(v){ if(!isCoord() && ['students','staff','settings'].includes(v)) v='dash'; S.view=v;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   document.querySelectorAll('main > section').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+v));
-  ({dash:renderDash, marks:renderMarks, lsrw:renderSkills, analytics:renderAnalytics, interv:renderInterv, students:renderStudents, staff:renderStaff, settings:renderSettings})[v](); }
+  ({dash:renderDash, marks:renderMarks, lsrw:renderSkills, analytics:renderAnalytics, interv:renderInterv, reports:renderReports, students:renderStudents, staff:renderStaff, settings:renderSettings})[v](); }
 
 /* ---------- data helpers ---------- */
 async function roster(classId){
@@ -509,25 +574,74 @@ const wholeRule=(a,b)=>({type:'whole',operator:'between',allowBlank:true,formula
 /* ---------- DASHBOARD ---------- */
 async function renderDash(){
   $('#hello').textContent=`Welcome, ${S.me.full_name||'teacher'}`;
-  const y=S.year.id; const ids=S.classes.map(c=>c.id);
-  if(!ids.length){ $('#dashStats').innerHTML=''; $('#dashTbl').innerHTML='<tr><td>No classes yet. '+(isCoord()?'Upload a name list in “Name List &amp; Students”.':'Ask the coordinator to assign your classes.')+'</td></tr>'; return; }
-  const enr=await fetchAll(()=>sb.from('enrollments').select('class_id,student_id,students!inner(status)').eq('year_id',y));
-  const act=enr.filter(e=>e.students.status==='active' && ids.includes(e.class_id));
-  const [mkd,scd]=await Promise.all([
-    S.comps.length?fetchAll(()=>sb.from('marks').select('student_id,score,absent').in('component_id',S.comps.map(c=>c.id))):[],
-    fetchAll(()=>sb.from('skill_scores').select('student_id,total').eq('year_id',y))]);
-  const mk={data:mkd}, sc={data:scd};
-  const cls=Object.fromEntries(act.map(e=>[e.student_id,e.class_id]));
-  const per={}; S.classes.forEach(c=>per[c.id]={n:0,m:0,s:0});
-  act.forEach(e=>per[e.class_id].n++);
-  (mk.data||[]).forEach(m=>{ if((m.score!=null||m.absent)&&per[cls[m.student_id]]) per[cls[m.student_id]].m++; });
-  (sc.data||[]).forEach(s=>{ if(s.total!=null&&per[cls[s.student_id]]) per[cls[s.student_id]].s++; });
-  const totM=(mk.data||[]).filter(m=>(m.score!=null||m.absent)&&cls[m.student_id]).length, totS=(sc.data||[]).filter(s=>s.total!=null&&cls[s.student_id]).length;
-  $('#dashStats').innerHTML=`<div><b>${S.classes.length}</b><span>Classes</span></div><div><b>${act.length}</b><span>Students</span></div><div><b>${totM}</b><span>Marks entered (PA1–TE2)</span></div><div><b>${totS}</b><span>Skill tasks scored</span></div>`;
-  $('#dashTbl').innerHTML=`<thead><tr><th class="nm">Class</th><th>English teacher</th><th>Students</th><th>Marks entered</th><th>Progress</th><th>Skill tasks scored</th></tr></thead><tbody>`+
-    S.classes.map(c=>{ const p=per[c.id]; const need=p.n*S.comps.length; const pct=need?Math.round(p.m/need*100):0;
-      return `<tr><td class="nm">${classLabel(c)}</td><td>${esc(c.teacher_name||'–')}</td><td>${p.n}</td><td>${p.m} / ${need}</td><td><div class="bar"><i style="width:${pct}%"></i></div> ${pct}%</td><td>${p.s}</td></tr>`; }).join('')+'</tbody>';
+  $('#dashScope').textContent=`${S.year.label} · ${isCoord()?'Whole English department':'Your divisions'} · ${S.classes.length} division${S.classes.length===1?'':'s'}`;
+  if(!S.classes.length){ $('#dashKpi').innerHTML=''; $('#dashTbl').innerHTML=`<tr><td style="padding:16px">No divisions yet. ${isCoord()?'Upload a name list in “Student Records”.':'Ask the coordinator to assign your divisions.'}</td></tr>`; return; }
+  const y=S.year.id; const ids=new Set(S.classes.map(c=>c.id));
+  const [enr,mk,sc]=await Promise.all([
+    fetchAll(()=>sb.from('enrollments').select('class_id,student_id,students!inner(status,gender,send,gt)').eq('year_id',y)),
+    S.comps.length?fetchAll(()=>sb.from('marks').select('student_id,component_id,score,absent').in('component_id',S.comps.map(c=>c.id))):[],
+    fetchAll(()=>sb.from('skill_scores').select('student_id,skill_code,total').eq('year_id',y))]);
+  await loadIV();
+  const st={}; enr.filter(e=>e.students.status==='active'&&ids.has(e.class_id)).forEach(e=>st[e.student_id]={cls:S.classes.find(c=>c.id===e.class_id),pct:{},sk:{},entered:0});
+  const cm=Object.fromEntries(S.comps.map(c=>[c.id,c])); const started=new Set();
+  mk.forEach(m=>{ const s=st[m.student_id]; if(!s) return; if(m.score!=null||m.absent){ s.entered++; started.add(m.component_id); }
+    if(m.score!=null&&!m.absent) s.pct[cm[m.component_id].code]=Number(m.score)/mx(cm[m.component_id],s.cls.grade)*100; });
+  sc.forEach(r=>{ const s=st[r.student_id]; if(!s||r.total==null) return; (s.sk[r.skill_code]??=[]).push(r.total); });
+  const all=Object.values(st); const codes=S.comps.map(c=>c.code);
+  const trend=codes.map(c=>({c,...stats(all.map(s=>s.pct[c]).filter(v=>v!=null))}));
+  const done=trend.filter(t=>t.n); const latest=done.at(-1), first=done[0];
+  const nStarted=S.comps.filter(c=>started.has(c.id)).length; const need=all.length*nStarted; const entered=all.reduce((a,s)=>a+s.entered,0);
+  const comp=need?Math.round(entered/need*100):0;
+  const delta=latest&&first&&latest!==first?Math.round((latest.mep-first.mep)*10)/10:null;
+  const t3=IV.rows.filter(r=>planOf(r).tier===3).length, t2=IV.rows.length-t3; const enrolled=IV.rows.filter(r=>ivIn(r)).length;
+  const chipS=s0=>s0?`<span class="chip a-${s0.replace(/\s/g,'')}" style="font-size:15px;padding:6px 14px">${esc(s0)}</span>`:'';
+  $('#dashStatus').innerHTML=latest?`<div style="text-align:right;font-size:12px;opacity:.85">Status · ${esc(latest.c)}</div>${chipS(latest.status)}`:'';
+  $('#dashKpi').innerHTML=[
+    ['#1F3A5F',all.length,'Students on roll',`${S.classes.length} divisions`],
+    ['#2C5282',comp+'%','Marks entered',nStarted?`${nStarted} assessment${nStarted>1?'s':''} started`:'No marks yet'],
+    ['#3B82C4',latest?latest.mep+'%':'–',`Meeting expectations (ME ${Number(S.an.me_pct)}%+)`,latest?esc(latest.c):''],
+    ['#2F855A',latest?latest.aep+'%':'–',`Above expectations (AE ${Number(S.an.ae_pct)}%+)`,latest?esc(latest.c):''],
+    ['#B7791F',delta==null?'–':(delta>0?'+':'')+delta,'Progress in ME (points)',delta==null?'Needs 2 assessments':`<span class="${delta>=0?'up':'down'}">${delta>=0?'▲':'▼'} ${esc(first.c)} → ${esc(latest.c)}</span>`],
+    ['#C53030',IV.rows.length,'Flagged for intervention',`Enrolled: ${enrolled} · Tier 3: ${t3} · Tier 2: ${t2}`]
+  ].map(([col,v,l,sm])=>`<div class="kpi" style="border-top-color:${col}"><b>${v}</b><span>${l}</span><small>${sm}</small></div>`).join('');
+  // Trend
+  mkChart('dbTrend',{type:'bar',data:{labels:codes,datasets:[{label:'ME %',data:trend.map(t=>t.mep),backgroundColor:C_ME},{label:'AE %',data:trend.map(t=>t.aep),backgroundColor:C_AE},...benchSets(codes.length)]},options:baseOpts()});
+  // Phases
+  const PH=[['Phase 2 (Gr 3–5)',g=>g<=5],['Phase 3 (Gr 6–8)',g=>g>=6&&g<=8],['Phase 4 (Gr 9–12)',g=>g>=9]].filter(([,f])=>S.classes.some(c=>f(c.grade)));
+  const key=latest?latest.c:null; $('#dbPhaseSub').textContent=key?`ME% and AE% in ${key} (latest assessment with marks) by phase.`:'Appears once marks are entered.';
+  const ps=PH.map(([l,f])=>({l,...stats(all.filter(s=>f(s.cls.grade)).map(s=>key?s.pct[key]:null).filter(v=>v!=null))}));
+  mkChart('dbPhase',{type:'bar',data:{labels:ps.map(p=>`${p.l} (${p.n})`),datasets:[{label:'ME %',data:ps.map(t=>t.mep),backgroundColor:C_ME},{label:'AE %',data:ps.map(t=>t.aep),backgroundColor:C_AE},...benchSets(ps.length)]},options:baseOpts()});
+  // Heat by grade
+  const grades=[...new Set(S.classes.map(c=>c.grade))].sort((a,b)=>a-b);
+  $('#dbHeat').innerHTML=`<thead><tr><th class="nm">Grade</th>${codes.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${grades.map(g=>`<tr><td class="nm"><b>Grade ${g}</b></td>${codes.map(c=>{ const t=stats(all.filter(s=>s.cls.grade===g).map(s=>s.pct[c]).filter(v=>v!=null));
+    return `<td>${t.n?`<span class="chip a-${t.status.replace(/\s/g,'')}">${esc(t.status)}</span><br><small style="color:var(--muted);font-weight:400">ME ${t.mep}%</small>`:'<small style="color:#A0AEC0">–</small>'}</td>`; }).join('')}</tr>`).join('')}</tbody>`;
+  // Skills
+  const bm=Number(S.an.status_rules.find(x=>x.status==='Good')?.min??75);
+  const sk=S.skills.map(k=>{ const av=all.map(s=>s.sk[k.code]).filter(Boolean).map(a=>a.reduce((x,y)=>x+y,0)/a.length); const n=av.length; return {k,n,p:n?Math.round(av.filter(v=>v/20*100>=Number(S.an.me_pct)).length/n*100):null}; });
+  $('#dbSkills').innerHTML=sk.map(x=>`<div class="skbar"><div><b>${esc(x.k.name)}</b><br><small style="color:var(--muted)">${x.n?x.n+' students':'no scores yet'}</small></div>
+    <div class="tr"><i style="width:${x.p??0}%;background:${x.p==null?'#EDF2F7':x.p>=bm?'#2F855A':x.p>=51?'#3B82C4':'#C53030'}"></i><em style="left:${bm}%"></em></div><div style="text-align:right;font-weight:700">${x.p==null?'–':x.p+'%'}</div></div>`).join('')+
+    `<div class="legend"><span style="display:inline-block;width:2px;height:12px;background:#B7791F"></span><span>Benchmark ${bm}% (Good) · green = at or above · blue = majority · red = below half</span></div>`;
+  // Actions
+  const today=new Date().toISOString().slice(0,10);
+  const overdue=Object.values(IV.plans).filter(p=>p.review_date&&p.review_date<today&&!['Improved','Closed'].includes(p.status)).length;
+  const unsaved=IV.rows.filter(r=>!ivIn(r)).length;
+  const per={}; S.classes.forEach(c=>per[c.id]={n:0,m:0}); all.forEach(s=>{ per[s.cls.id].n++; per[s.cls.id].m+=s.entered; });
+  const lowEntry=S.classes.filter(c=>per[c.id].n&&nStarted&&per[c.id].m/(per[c.id].n*nStarted)<0.8);
+  const weakCls=latest?S.classes.map(c=>({c,...stats(all.filter(s=>s.cls.id===c.id).map(s=>s.pct[latest.c]).filter(v=>v!=null))})).filter(x=>x.n&&x.status==='Weak'):[];
+  const acts=[];
+  if(IV.rows.length) acts.push(['#FDE2E1','🎯',`<b>${IV.rows.length} students need intervention</b> – Tier 3: ${t3}, Tier 2: ${t2}. ${unsaved?`${unsaved} not yet enrolled in the programme.`:'All enrolled.'}`,'interv']);
+  if(overdue) acts.push(['#FEF3C7','⏰',`<b>${overdue} intervention review${overdue>1?'s':''} overdue.</b> Update status or notes.`,'interv']);
+  if(weakCls.length) acts.push(['#FDE2E1','📉',`<b>Divisions below Acceptable in ${esc(latest.c)}:</b> ${weakCls.map(x=>`${x.c.grade}${esc(x.c.section)}`).join(', ')}.`,'analytics']);
+  if(lowEntry.length) acts.push(['#E0ECFA','✏️',`<b>Marks below 80% entered:</b> ${lowEntry.map(c=>`${c.grade}${esc(c.section)}`).join(', ')}.`,'marks']);
+  if(!acts.length) acts.push(['#DDF3E3','✅',all.length?'<b>All clear.</b> No overdue reviews, weak divisions or missing marks.':'<b>No students yet.</b> Upload the name list to begin.',isCoord()?'students':'marks']);
+  $('#dbActions').innerHTML=acts.map(([bg,ic,t,v])=>`<div class="act"><div class="ic" style="background:${bg}">${ic}</div><div style="flex:1">${t}</div><button class="btn ghost" data-go-v="${v}" style="min-height:30px;padding:3px 10px">Open</button></div>`).join('');
+  // Entry table
+  $('#dashTbl').innerHTML=`<thead><tr><th class="nm">Division</th><th>English teacher</th><th>Students</th><th>Marks entered</th></tr></thead><tbody>`+
+    S.classes.map(c=>{ const p=per[c.id]; const nd=p.n*nStarted; const pc=nd?Math.round(p.m/nd*100):0;
+      return `<tr><td class="nm">${classLabel(c)}</td><td>${esc(c.teacher_name||'–')}</td><td>${p.n}</td><td style="min-width:170px"><div class="bar"><i style="width:${pc}%;background:${pc>=100?'#2F855A':pc>=80?'#3B82C4':'#B7791F'}"></i></div> ${nd?pc+'%':'–'}</td></tr>`; }).join('')+'</tbody>';
 }
+$('#dbActions').addEventListener('click',e=>{ const b=e.target.closest('[data-go-v]'); if(b) go(b.dataset.goV); });
+$('#dashPrint').onclick=()=>{ window.print(); };
 
 /* ---------- MARKS ---------- */
 let MK={students:[], marks:{}};
@@ -629,6 +743,7 @@ $('#skClass').onchange=()=>{ fillSkillSel(); renderSkills(); };
 $('#skSkill').onchange=renderSkills;
 $('#skTasks').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.task=+b.dataset.t; renderSkills(); };
 async function renderSkills(){
+  $('#skLegend').innerHTML='<span>ADEK bands (/20):</span>'+bandLegendHTML()+'<span>· Avg = average of tasks entered</span>';
   if(!$('#skSkill').options.length) fillSkillSel();
   $('#skTasks').innerHTML=[1,2,3,4].map(t=>`<button data-t="${t}" class="${t===S.task?'on':''}">Task ${t}</button>`).join('');
   const c=curClass('#skClass'); const sk=S.skills.find(s=>s.code===$('#skSkill').value);
@@ -690,7 +805,7 @@ async function skExcel(full){ const c=curClass('#skClass'); const sk=S.skills.fi
     fill:(i,col)=>{ if(!full) return null; const off=col-2; if(off<0) return null; const t=Math.floor(off/per), k=off%per;
       if(t<4&&k>=4){ const b=bands[i][t]; return b?XC[b]:XC.grey; } if(t>=4){ const b=bands[i][4]; return b?XC[b]:XC.grey; } return null; },
     bold:full?[...[0,1,2,3].flatMap(t=>[2+t*per+4]),2+4*per]:[],
-    note:full?'Bands (/20): Basic 0–5 (red) · Emerging 6–10 (amber) · Developing 11–15 (blue) · Mastery 16–20 (green). Criteria are marked out of 5 each.'
+    note:full?`ADEK bands (/20): ${bandLegendText()}. Criteria are marked out of 5 each.`
       :`How to fill: type 0–5 in the yellow cells for each criterion. Keep SL No and names, save, then use “Import Excel” in the app. Criteria: ${sk.criteria.map((c,k)=>`C${k+1} ${c}`).join(' · ')}.`}]); }
 $('#skTpl').onclick=()=>skExcel(false); $('#skExp').onclick=()=>skExcel(true);
 $('#skImp').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
@@ -744,7 +859,7 @@ function benchSets(n){ const b=bench(), out=[];
   if(b.good) out.push({type:'line',label:`Benchmark Good: ${b.good.basis} ≥ ${b.good.min}%`,data:Array(n).fill(b.good.min),borderColor:C_B1,borderDash:[6,4],borderWidth:2,pointRadius:0,fill:false});
   if(b.vgood) out.push({type:'line',label:`Benchmark Very Good: ${b.vgood.basis} ≥ ${b.vgood.min}%`,data:Array(n).fill(b.vgood.min),borderColor:C_B2,borderDash:[2,3],borderWidth:2,pointRadius:0,fill:false});
   return out; }
-const baseOpts=()=>({responsive:true,maintainAspectRatio:false,animation:false,scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}},plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y??'–'}%`}}}});
+const baseOpts=()=>({responsive:true,maintainAspectRatio:false,animation:false,datasets:{bar:{maxBarThickness:70}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}},plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y??'–'}%`}}}});
 function drawAnalytics(){ if(!AN) return;
   const g=$('#anGrade').value, sec=$('#anSec').value, comp=$('#anComp').value;
   const pop=AN.st.filter(s=>(!g||s.cls.grade==g)&&(!sec||s.cls.section===sec));
@@ -769,8 +884,8 @@ function drawAnalytics(){ if(!AN) return;
   // Skills
   const sks=S.skills.filter(sk=>pop.some(s=>s.sk[sk.code]));
   const ss=sks.map(sk=>{ const av=pop.map(s=>s.sk[sk.code]).filter(Boolean).map(a=>a.reduce((x,y)=>x+y,0)/a.length); const n=av.length;
-    return {n,inl:n?Math.round(av.filter(v=>Math.round(v)>=11).length/n*1000)/10:null,mas:n?Math.round(av.filter(v=>Math.round(v)>=16).length/n*1000)/10:null}; });
-  mkChart('chSkills',{type:'bar',data:{labels:sks.map((sk,i)=>`${sk.name} (${ss[i].n})`),datasets:[{label:'In line or above (Developing + Mastery) %',data:ss.map(t=>t.inl),backgroundColor:C_ME},{label:'Mastery %',data:ss.map(t=>t.mas),backgroundColor:C_AE},...benchSets(sks.length).slice(0,1).map(d=>({...d,label:`Benchmark: ${S.an.status_rules.find(x=>x.status==='Good')?.min??75}% in line or above`}))]},options:baseOpts()});
+    return {n,inl:n?Math.round(av.filter(v=>v/20*100>=Number(S.an.me_pct)).length/n*1000)/10:null,mas:n?Math.round(av.filter(v=>v/20*100>=Number(S.an.ae_pct)).length/n*1000)/10:null}; });
+  mkChart('chSkills',{type:'bar',data:{labels:sks.map((sk,i)=>`${sk.name} (${ss[i].n})`),datasets:[{label:'Meeting expectations or above (ME) %',data:ss.map(t=>t.inl),backgroundColor:C_ME},{label:'Above expectations (AE) %',data:ss.map(t=>t.mas),backgroundColor:C_AE},...benchSets(sks.length).slice(0,1).map(d=>({...d,label:`Benchmark: ${S.an.status_rules.find(x=>x.status==='Good')?.min??75}% meeting expectations`}))]},options:baseOpts()});
   // Heat table
   const cols=[...codes,'OVERALL'];
   $('#anHeat').innerHTML=`<thead><tr><th class="nm">Class</th>${cols.map(c=>`<th>${c==='OVERALL'?'Overall':esc(c)}</th>`).join('')}</tr></thead><tbody>${
@@ -785,8 +900,8 @@ function drawAnalytics(){ if(!AN) return;
     if(hi.mep-lo.mep>=10) obs.push(`<b>Groups:</b> a gap of ${Math.round((hi.mep-lo.mep)*10)/10} points in ME between ${esc(hi.l)} (${hi.mep}%) and ${esc(lo.l)} (${lo.mep}%). ADEK expects all groups to make similar progress, so consider targeted support.`);
     else obs.push('<b>Groups:</b> student groups are within 10 points of each other in ME – progress looks consistent across groups.'); }
   const skv=sks.map((sk,i)=>({...ss[i],nm:sk.name})).filter(x=>x.n); if(skv.length){ const w=skv.reduce((a,b)=>a.inl<b.inl?a:b), s2=skv.reduce((a,b)=>a.inl>b.inl?a:b);
-    if(skv.length>1) obs.push(`<b>Skills:</b> strongest skill is ${esc(s2.nm)} (${s2.inl}% in line or above); weakest is ${esc(w.nm)} (${w.inl}%) – a priority for intervention.`); }
-  const below=cls.map((c,i)=>({c,...cs[i]})).filter(x=>x.n&&x.status&&['Weak','Very Weak','Acceptable'].includes(x.status));
+    if(skv.length>1) obs.push(`<b>Skills:</b> strongest skill is ${esc(s2.nm)} (${s2.inl}% meeting expectations or above); weakest is ${esc(w.nm)} (${w.inl}%) – a priority for intervention.`); }
+  const below=cls.map((c,i)=>({c,...cs[i]})).filter(x=>x.n&&x.status&&['Weak','Acceptable'].includes(x.status));
   if(below.length) obs.push(`<b>Classes needing support (${esc(compLabel)}):</b> ${below.map(x=>`${x.c.grade}${x.c.section} (${esc(x.status)})`).join(', ')}.`);
   $('#anObs').innerHTML=obs.map(o=>`<li>${o}</li>`).join('')||'<li>Not enough data yet. Enter marks to see observations.</li>';
   $('#anPrintHead').innerHTML=`<div style="display:flex;align-items:center;gap:10px;border-bottom:3px solid #1F3A5F;padding-bottom:6px;margin-bottom:10px"><img src="${LOGO}" style="height:46px"><div style="flex:1"><b style="font-size:17px;color:#1F3A5F">GRACE VALLEY INDIAN SCHOOL – AL AIN</b><br><small>Department of English · ADEK Inspection Analytics · ${esc(S.year.label)} · ${g?'Grade '+g:'All grades'}${sec?' '+esc(sec):''} · ${esc(compLabel)}</small></div><small>Printed ${new Date().toLocaleDateString('en-GB')}</small></div>`;
@@ -797,7 +912,7 @@ window.addEventListener('afterprint',()=>{ $('#anPrintHead').style.display='none
 
 /* ---------- INTERVENTION DESK · Phase 2 ---------- */
 /* Flags (Tier 2/3 from PA/TE + skill rubrics) · enrolment · month-wise year plan & targets · monthly LSRW entry ·
-   ADEK benchmarks (six-point scale, groups, Outstanding checklist) · Term 1 / Term 2 progress report cards. */
+   ADEK benchmarks (ADEK scale, groups, Outstanding checklist) · Term 1 / Term 2 progress report cards. */
 const NEXT={
  LISTENING:['Pre-teach key vocabulary and give a short purpose question before each listening task.','Listen for details: note-taking frames for names, numbers, places and times.','Check answers against the audio; replay short clips and self-correct.','Short, timed listening bursts (2–3 min); seat near the audio source; clear focus cues.'],
  SPEAKING:['Plan talk with a 3-part frame (beginning–middle–end) and linking words.','Model and repeat target sounds; record-and-listen pronunciation practice.','Speak slowly and clearly; practise with partner feedback on volume and pace.','Daily 1-minute talks and role-plays to build fluency, eye contact and confidence.'],
@@ -811,11 +926,15 @@ const IVK=['Apr','May','Jun','Sep','Oct','Nov','Dec','Jan','Feb'];
 const IVTERM={Apr:1,May:1,Jun:1,Sep:1,Oct:2,Nov:2,Dec:2,Jan:2,Feb:2};
 const IVMN={Apr:'April',May:'May',Jun:'June',Sep:'September',Oct:'October',Nov:'November',Dec:'December',Jan:'January',Feb:'February'};
 const IVF=['l','s','r','w']; const IVFN={l:'Listening',s:'Speaking',r:'Reading',w:'Writing',v:'Vocabulary'};
-const IVLV=['Outstanding','Very good','Good','Acceptable','Weak','Very weak'];
-const IVLVC=['Outstanding','VeryGood','Good','Acceptable','Weak','VeryWeak'];
+const IVLV=['Outstanding','Very good','Good','Acceptable','Weak'];
+const IVLVC=['Outstanding','VeryGood','Good','Acceptable','Weak'];
 const IVLVD=['Most learners attain well above the expected level and make better than expected progress; every group does equally well.','Most learners attain above the expected level; the majority make better than expected progress.','Most learners attain in line with the expected level and make expected progress.','Most learners attain broadly in line with the expected level; progress is at least expected for most.','Less than three quarters attain the expected level; progress is slower than expected.','A minority attain the expected level and progress is weak for most groups.'];
-const IV_STRATS=['Short and simple instructions','Repeated reading texts with questions','Peer tutoring','Simple sentence formation','Vocabulary (sight words / simple words)'];
-const IV_REASONS=['Baseline below 50%','PA / TE result below ME','Skill rubric: Basic or Emerging','Teacher observation','New admission','Parent request'];
+const IV_STRAT_GROUPS=[["g", "General · ADEK inclusion & good practice", ["Short and simple instructions", "Peer tutoring", "Repeated reading texts with questions", "Simple sentence formation", "Vocabulary (sight words / simple words)", "Differentiated tasks and success criteria", "Scaffolding: modelling, sentence frames, worked examples", "Small-group guided teaching (Tier 2)", "1:1 or very small-group support (Tier 3)", "Visual supports: pictures, graphic organisers, word walls", "Assessment for learning: exit tickets and quick checks", "Specific, timely feedback with next steps", "Use of the learner's home language to support understanding", "Learning technology (audio books, reading apps, typing practice)", "Seating near the teacher; reduced distractions", "Chunk tasks into small steps with checklists", "Praise and rewards to build confidence and motivation", "SEND: follow IEP / ILP targets and agreed accommodations"]], ["l", "Listening", ["Pre-teach key words before listening", "Give a purpose question before each listening task", "Listen-and-do activities (follow 1-, 2- and 3-step instructions)", "Note-taking frames for names, numbers, places and times", "Repeat short audio clips and check answers", "Dictation of short sentences", "Story listening with picture sequencing", "Short, timed listening bursts (2–3 min) to build focus"]], ["s", "Speaking", ["Talk partners / think-pair-share", "Sentence starters and speaking frames", "Role-play and simple dialogues", "Show-and-tell / 1-minute talks", "Pronunciation modelling: listen, repeat, record", "Question-and-answer drills (Wh- questions)", "Retell a story using pictures or story maps", "Daily speaking routine (weather, news, feelings)"]], ["r", "Reading", ["Guided reading in small levelled groups", "Phonics and decoding practice", "Paired / echo reading", "Repeated reading for fluency (words per minute)", "Pre-reading: predict from title and pictures", "Find the main idea and underline evidence", "Inference questions: \"How do you know?\"", "Graphic organisers for story elements", "Levelled readers and daily reading log", "Read-aloud by the teacher with think-alouds"]], ["or", "Oral reading & phonics", ["Letter–sound and blending practice", "Sight-word flash cards", "Reading aloud with expression (modelled)", "Pause at punctuation practice", "Fluency timing with a reading partner"]], ["w", "Writing", ["Picture-prompted writing", "Writing frames and paragraph templates", "Shared and guided writing", "Model texts to copy the structure", "Plan before writing (mind map / 3-part plan)", "Sentence combining and expanding", "Self-check with a success-criteria checklist", "Peer editing using a simple checklist", "Handwriting and presentation practice", "Writing journal (short daily entries)"]], ["gr", "Grammar", ["Mini-lessons from the learner's own errors", "Grammar in context (find it in a text)", "Sentence-correction drills", "Colour-coded parts of speech", "Games and quizzes for tense and agreement"]], ["v", "Vocabulary", ["Daily vocabulary drill (5 new words)", "Word wall and personal word book", "Word maps (meaning, picture, sentence, synonym)", "Use new words in sentences", "Topic word banks before reading and writing", "Vocabulary games (bingo, matching, charades)", "Weekly vocabulary quiz"]], ["sp", "Spelling", ["Look–say–cover–write–check", "Spelling patterns and word families", "Phonics-based spelling (segmenting sounds)", "Weekly graded spelling lists", "Spelling games and spelling bee practice", "Personal list of tricky words", "Dictation with self-correction"]], ["h", "Home–school partnership", ["Parent meeting to agree targets", "Home reading log signed by parents", "Home learning pack (reading, vocabulary, audio stories)", "Regular progress updates to parents"]]];
+const IV_STRATS=IV_STRAT_GROUPS.flatMap(g=>g[2]);
+const IV_CORE=['Short and simple instructions','Differentiated tasks and success criteria','Specific, timely feedback with next steps','Praise and rewards to build confidence and motivation'];
+const IV_FOCUS=[['l','Listening'],['s','Speaking'],['r','Reading'],['or','Oral reading'],['w','Writing'],['gr','Grammar'],['v','Vocabulary'],['sp','Spelling']];
+const defStrats=f=>[...IV_CORE,...IV_STRAT_GROUPS.filter(g=>f.includes(g[0])).flatMap(g=>g[2].slice(0,3))];
+const IV_REASONS=['Baseline below 50%','PA / TE result below ME','Skill rubric: Weak','Teacher observation','New admission','Parent request'];
 const IV_STATUS=['Open','In progress','Monitoring','Improved','Closed'];
 const IV_OBS=['Baseline taken','Needs one-step instructions repeated','Follows one-step instructions independently','Follows 2-step instructions now','Reads slowly; misses sight words','Fewer errors on 3rd read','Reads with better fluency and expression','Answers literal questions; needs support with inference','Answers in full sentences with support','Uses sentence frames confidently','Writes simple sentences independently','Joins sentences with and / but','Spelling of sight words improving','Learning new words steadily','Shy when speaking; answers in single words','Speaks in short sentences with support','Speaks more confidently in pairs','Buddy reading helping fluency','Works well with reading buddy','Needs more practice at home','Absent for several sessions','Attention drifts; needs short tasks','Good effort and improving','Ready to try grade-level texts','Close to exit: two months at AE'];
 const IVS_DEF={school:'Grace Valley Indian School, Al Ain',ae:75,me:50,scale:[90,75,60,50,35],obs:'',coord:'',super:'',principal:''};
@@ -850,7 +969,7 @@ const skBN=(l,t,f)=>ivBN(l,t,(x,k)=>sPct(x,k,f));
 const vBN=(l,t)=>ivBN(l,t,(x,k)=>nn(ivE(x,k)?.vocab));
 const ivBand=p=>p==null?'':p>=IV.set.ae?'AE':p>=IV.set.me?'ME':'BE';
 const ivBandChip=p=>p==null?'':`<span class="chip" style="background:${{AE:'#CDEBD2',ME:'#D3E4F5',BE:'#F8D4D0'}[ivBand(p)]}">${ivBand(p)}</span>`;
-const lvIdx=p=>{ const s=IV.set.scale; for(let i=0;i<5;i++) if(p>=s[i]) return i; return 5; };
+const lvIdx=p=>{ const s=IV.set.scale; for(let i=0;i<4;i++) if(p>=s[i]) return i; return 4; };
 const lvName=p=>p==null?'—':IVLV[lvIdx(p)];
 const ivLv=i=>i==null?'<span style="color:var(--muted)">—</span>':`<span class="chip a-${IVLVC[i]}">${IVLV[i]}</span>`;
 const ivLvP=p=>p==null?ivLv(null):ivLv(lvIdx(p));
@@ -896,12 +1015,12 @@ async function loadIV(){
   Object.values(st).forEach(s=>{ const reasons=[], steps=[]; let tier=0; const weakSkills=[];
     const codes=S.comps.map(c=>c.code).filter(c=>s.mk[c]!=null);
     if(codes.length){ const last=codes.at(-1), lp=Math.round(s.mk[last]); const ov=Math.round(codes.reduce((a,c)=>a+s.mk[c],0)/codes.length);
-      if(lp<me||ov<me){ const t=(lp<35||ov<35)?3:2; tier=Math.max(tier,t);
+      if(lp<me||ov<me){ const t=(lp<weakPct()||ov<weakPct())?3:2; tier=Math.max(tier,t);
         reasons.push(`PA/TE: ${last} ${lp}%, average ${ov}% (below ME ${me}%)`);
         steps.push(`Re-teach key concepts from ${last}; weekly short check-ins and 15 minutes of daily reading practice.`); s.mkFocus={last,lp,ov}; } }
     S.skills.forEach(sk=>{ const L=s.sk[sk.code]; if(!L||!L.length) return;
-      const avg=Math.round(L.reduce((a,r)=>a+r.total,0)/L.length*10)/10; const band=gvisBand(Math.round(avg));
-      if(avg<=10){ const t=avg<=5?3:2; tier=Math.max(tier,t); weakSkills.push({sk,avg,band});
+      const avg=Math.round(L.reduce((a,r)=>a+r.total,0)/L.length*10)/10; const band=gvisBand(avg);
+      if(avg/20*100<Number(S.an.me_pct)){ const t=avg/20*100<weakPct()?3:2; tier=Math.max(tier,t); weakSkills.push({sk,avg,band});
         const crit=[1,2,3,4].map(k=>{ const v=L.map(r=>r['c'+k]).filter(x=>x!=null); return {k,avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:null}; }).filter(x=>x.avg!=null&&x.avg<=2).sort((a,b)=>a.avg-b.avg);
         reasons.push(`${sk.name}: ${avg}/20 (${band})${crit.length?' – weakest: '+crit.slice(0,2).map(x=>sk.criteria[x.k-1]).join(', '):''}`);
         (crit.length?crit:[{k:1}]).slice(0,2).forEach(x=>{ const t=NEXT[sk.code]?.[x.k-1]; if(t) steps.push(`${sk.name}: ${t}`); }); } });
@@ -911,7 +1030,7 @@ async function loadIV(){
 }
 function byClass(a,b){ return a.cls.grade-b.cls.grade||a.cls.section.localeCompare(b.cls.section)||(a.sl??999)-(b.sl??999)||a.full_name.localeCompare(b.full_name); }
 function autoTarget(r,review){ const w=r.weakSkills?.[0]; const d=new Date(review).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); const fn=r.full_name.split(' ')[0];
-  if(w) return `By ${d}, ${fn} will raise ${w.sk.name} from ${w.avg}/20 (${w.band}) to at least 11/20 (Developing), measured with the GVIS ${w.sk.name} rubric.`;
+  if(w) return `By ${d}, ${fn} will raise ${w.sk.name} from ${w.avg}/20 (${w.band}) to at least ${skMin(S.an.me_pct)}/20 (${gvisBand(skMin(S.an.me_pct))}, meeting expectations), measured with the GVIS ${w.sk.name} rubric.`;
   if(r.mkFocus) return `By ${d}, ${fn} will score at least ${Number(S.an.me_pct)}% (ME) in the next PA/TE, up from ${r.mkFocus.lp}%.`;
   return `By ${d}, ${fn} will reach at least ${IV.set.me}% (ME) in the monthly LSRW check, measured against the April baseline.`; }
 function planOf(r){ const p=IV.plans[r.id]; const review=p?.review_date||addDays(new Date(),42);
@@ -997,7 +1116,7 @@ function ivFind(){ const {g,sec}=ivF(); const keep={t:$('#ivfTier')?.value||'',s
     <label class="field">Programme<select id="ivfEn"><option value="">All</option><option value="n">Not enrolled</option><option value="y">Enrolled</option></select></label>
     <div class="tools"><button class="btn" data-iva="enrolAll" ${readOnly()?'disabled':''}>＋ Enrol all shown</button><button class="btn alt" data-iva="findExp">⬇ Export</button><button class="btn alt" data-iva="findPrint">🖨 Print register</button></div></div></div>
     <div class="tblwrap"><table id="ivFindTbl"></table></div>
-    <div class="legend"><span>Flags:</span><span class="chip" style="background:#F8D4D0">Tier 3: below 35% in PA/TE, or Basic (0–5) in a skill</span><span class="chip" style="background:#FCE9B8">Tier 2: below ME (${Number(S.an.me_pct)}%), or Emerging (6–10) in a skill</span></div>`;
+    <div class="legend"><span>Flags:</span><span class="chip" style="background:#F8D4D0">Tier 3: below ${weakPct()}% in PA/TE or in a skill (well below)</span><span class="chip" style="background:#FCE9B8">Tier 2: below ME (${Number(S.an.me_pct)}%) in PA/TE, or Weak in a skill</span></div>`;
   $('#ivBody').innerHTML=h; $('#ivfTier').value=keep.t; $('#ivfStat').value=keep.s; $('#ivfEn').value=keep.e; ivFindTable(); }
 function ivFindTable(){ const list=ivFindList(); const ro=readOnly();
   $('#ivFindTbl').innerHTML=`<thead><tr><th>SL No</th><th class="nm">Student</th><th>Class</th><th>Tier</th><th style="text-align:left">Why flagged</th><th>Programme</th><th>Status</th><th>Review</th><th></th></tr></thead><tbody>${
@@ -1010,7 +1129,7 @@ function ivFindTable(){ const list=ivFindList(); const ro=readOnly();
 /* learner profile + plan dialog */
 function ivPlanDlg(id){ const r=IV.st[id]; if(!r) return; const p=planOf(r); const ro=readOnly(); const dis=ro?'disabled':'';
   const ta=(id,v,rows,ph='')=>`<textarea id="${id}" rows="${rows}" style="padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;width:100%" placeholder="${ph}" ${dis}>${esc(v)}</textarea>`;
-  const chips=(name,opts,sel)=>opts.map(([v,l])=>`<label style="display:inline-flex;gap:5px;align-items:center;margin:3px 10px 3px 0;font-weight:400;color:var(--ink)"><input type="checkbox" name="${name}" value="${esc(v)}" ${sel.includes(v)?'checked':''} ${dis}>${esc(l)}</label>`).join('');
+  const chips=(name,opts,sel)=>opts.map(([v,l])=>`<label style="display:inline-flex;gap:5px;align-items:center;margin:3px 10px 3px 0;font-weight:400;color:var(--ink)"><input type="checkbox" name="${name}" value="${esc(v)}" ${sel.includes(v)?'checked':''} ${dis} style="min-width:0;width:16px;height:16px;margin:0">${esc(l)}</label>`).join('');
   dialog(`Intervention plan · ${r.full_name} · ${r.cls.grade}${r.cls.section}`,`
     ${r.reasons?.length?`<p style="margin-top:0"><b>Why flagged:</b></p><ul style="margin-top:0">${r.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="note" style="margin-top:0">Not flagged by marks or rubrics; enrolled by the teacher.</p>'}
     <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="ipIn" ${p.in_program?'checked':''} ${dis}> Enrolled in the intervention programme (monthly entry, benchmarks, report cards)</label>
@@ -1021,8 +1140,11 @@ function ivPlanDlg(id){ const r=IV.st[id]; if(!r) return; const p=planOf(r); con
       <label class="field">Review date<input type="date" id="ipReview" value="${esc(p.review)}" ${dis}></label>
       <label class="field">Exit date<input type="date" id="ipExit" value="${esc(p.exit_date)}" ${dis}></label></div>
     ${exitReady(r)?'<p class="note">✅ Two latest months at AE: this learner is exit-ready. Set status to Closed and record the exit date.</p>':''}
-    <div class="field" style="margin-top:12px">Focus skills<div>${chips('ipFocus',[['l','Listening'],['s','Speaking'],['r','Reading'],['w','Writing'],['v','Vocabulary']],p.focus)}</div></div>
-    <div class="field" style="margin-top:8px">Intervention strategies<div>${chips('ipStr',IV_STRATS.map(x=>[x,x]),p.strategy_list)}</div></div>
+    <div class="field" style="margin-top:12px">Focus skills<div>${chips('ipFocus',IV_FOCUS,p.focus)}</div></div>
+    <div class="field" style="margin-top:8px">Intervention strategies <small style="font-weight:400">(ADEK-aligned · tick all that apply · groups for the ticked focus skills open first)</small>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">${IV_STRAT_GROUPS.map(([k,t,L])=>{ const n=L.filter(x=>p.strategy_list.includes(x)).length; const open=k==='g'||p.focus.includes(k)||n;
+        return `<details data-sg="${k}" ${open?'open':''} style="border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff"><summary style="cursor:pointer;font-weight:700;color:var(--navy)">${esc(t)} <small style="font-weight:400;color:var(--muted)">${n?n+' ticked':''}</small></summary><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:4px">${chips('ipStr',L.map(x=>[x,x]),p.strategy_list)}</div></details>`; }).join('')}
+      ${p.strategy_list.filter(x=>!IV_STRATS.includes(x)).length?`<div><small>Other saved: </small>${chips('ipStr',p.strategy_list.filter(x=>!IV_STRATS.includes(x)).map(x=>[x,x]),p.strategy_list)}</div>`:''}</div></div>
     <label class="field" style="margin-top:12px">SMART target${ta('ipTarget',p.target,3)}</label>
     <label class="field" style="margin-top:12px">Support strategies (next steps)${ta('ipStrat',p.strategies,5)}</label>
     <label class="field" style="margin-top:12px">Teacher notes / IEP needs / progress${ta('ipNotes',p.notes,3,'e.g. 12 Jan: reading fluency improved, 62 wpm')}</label>
@@ -1032,15 +1154,17 @@ function ivPlanDlg(id){ const r=IV.st[id]; if(!r) return; const p=planOf(r); con
       const ok=await savePlans([planRow(r,{in_program:$('#ipIn').checked,entry_date:$('#ipEntry').value||null,entry_reason:$('#ipReason').value,tier:+$('#ipTier').value,status:$('#ipStatus').value,
         review_date:$('#ipReview').value||null,exit_date:$('#ipExit').value||null,focus:q('ipFocus'),strategy_list:q('ipStr'),target:$('#ipTarget').value.trim(),strategies:$('#ipStrat').value.trim(),notes:$('#ipNotes').value.trim(),parent_notes:$('#ipParent').value.trim()})]);
       if(!ok) return true; toast('Plan saved.'); drawIV(); }}])]); }
-function enrolRow(r){ return planRow(r,{in_program:true,entry_date:IV.plans[r.id]?.entry_date||new Date().toISOString().slice(0,10),entry_reason:IV.plans[r.id]?.entry_reason||(r.mkFocus?'PA / TE result below ME':r.weakSkills?.length?'Skill rubric: Basic or Emerging':'Teacher observation'),
-  strategy_list:IV.plans[r.id]?.strategy_list?.length?IV.plans[r.id].strategy_list:IV_STRATS.slice(),focus:IV.plans[r.id]?.focus?.length?IV.plans[r.id].focus:['r','w'],status:IV.plans[r.id]?.status==='Closed'?'Open':(IV.plans[r.id]?.status||'Open')}); }
+document.addEventListener('change',e=>{ const t=e.target; if(t?.name==='ipFocus'&&t.checked){ const d=document.querySelector(`#dlg details[data-sg="${t.value}"]`); if(d) d.open=true; } });
+const autoFocus=r=>{ const m={LISTENING:'l',SPEAKING:'s',READING:'r',WRITING:'w',ORAL_READING:'or',VOCABULARY:'v',SPELL_BEE:'sp'}; const f=[...new Set((r.weakSkills||[]).map(w=>m[w.sk.code]).filter(Boolean))]; return f.length?f:['r','w']; };
+function enrolRow(r){ return planRow(r,{in_program:true,entry_date:IV.plans[r.id]?.entry_date||new Date().toISOString().slice(0,10),entry_reason:IV.plans[r.id]?.entry_reason||(r.mkFocus?'PA / TE result below ME':r.weakSkills?.length?'Skill rubric: Weak':'Teacher observation'),
+  strategy_list:IV.plans[r.id]?.strategy_list?.length?IV.plans[r.id].strategy_list:defStrats(IV.plans[r.id]?.focus?.length?IV.plans[r.id].focus:autoFocus(r)),focus:IV.plans[r.id]?.focus?.length?IV.plans[r.id].focus:autoFocus(r),status:IV.plans[r.id]?.status==='Closed'?'Open':(IV.plans[r.id]?.status||'Open')}); }
 async function findExport(){ const list=ivFindList();
   await xbook(`GVIS_Intervention_Register_${S.year.label}.xlsx`,[{name:'Intervention',title:'English Intervention Register · Tiered support (RTI/MTSS)',
     head:['SL No','Student','Grade','Section','SEND','Tier','Enrolled','Why flagged','SMART target','Support strategies','Status','Review date','Teacher notes'],
     rows:list.map(r=>[r.sl??'',r.full_name,r.cls.grade,r.cls.section,r.send?'Yes':'',`Tier ${r.plan.tier}`,r.plan.in_program?'Yes':'No',r.reasons.join('\n'),r.plan.target,r.plan.strategies,r.plan.status,fdate(r.plan.review),r.plan.notes]),
     widths:[7,24,7,8,7,8,9,45,45,60,12,12,30], wrap:[7,8,9,12], bold:[5],
     fill:(i,col,v,row)=>col===5?(row[5]==='Tier 3'?XC.t3:XC.t2):col===10?({Improved:XC.ae,Closed:XC.ae,'In progress':XC.me,Monitoring:XC.me}[v]||null):null,
-    note:'Tier 3 = intensive (below 35% in PA/TE, or Basic in a skill) · Tier 2 = small group (below ME, or Emerging in a skill).'}]); }
+    note:`Tier 3 = intensive (below ${weakPct()}% in PA/TE or in a skill) · Tier 2 = small group (below ME ${Number(S.an.me_pct)}%, or Weak in a skill).`}]); }
 function findPrint(){ const list=ivFindList(); const {g,sec}=ivF();
   printWin('Intervention Register','ENGLISH INTERVENTION REGISTER',`Tiered support (RTI/MTSS) · ${esc(S.year.label)}`,
    `<div class="meta"><b>Selection:</b> ${g?'Grade '+g:'All grades'}${sec?' – '+esc(sec):''} · <b>Students:</b> ${list.length} · <b>Tier 3:</b> ${list.filter(r=>r.plan.tier===3).length} · <b>Tier 2:</b> ${list.filter(r=>r.plan.tier===2).length} · <b>Enrolled:</b> ${list.filter(r=>r.plan.in_program).length}</div>
@@ -1277,14 +1401,14 @@ function adekData(g,sec,t){ const list=ivLearners(g,sec,true);
 function ivAdek(){ const {g,sec,t}=ivF(); const A=adekData(g,sec,t);
   if(!A.list.length){ $('#ivBody').innerHTML='<div class="card">No enrolled learners in this selection yet.</div>'; return; }
   const all=A.G[0]; const miss=A.checks.filter(c=>!c[2]);
-  $('#ivBody').innerHTML=`<div class="card"><div class="row"><div class="sub" style="margin:0;flex:1">Attainment and progress of intervention learners by group on the six-point scale used in UAE school inspection, the evidence Outstanding needs, and what is still missing. Thresholds are school-set (Setup). ${esc(TERMN(t))}.</div>
+  $('#ivBody').innerHTML=`<div class="card"><div class="row"><div class="sub" style="margin:0;flex:1">Attainment and progress of intervention learners by group on the ADEK scale used in UAE school inspection, the evidence Outstanding needs, and what is still missing. Thresholds are school-set (Setup). ${esc(TERMN(t))}.</div>
     <div class="tools"><button class="btn" data-iva="adekDocx">⬇ Evidence pack (Word)</button><button class="btn alt" data-iva="adekXlsx">⬇ Excel</button></div></div></div>
     ${kpis([[ivLv(all.att),`Attainment judgement (share at ME+: ${all.me??'—'}%)`],[progChip(all.prog),`Group progress · ${all.bt??'—'}% moved up 1+ level`],[`${A.checks.filter(c=>c[2]).length} / ${A.checks.length}`,'Outstanding evidence in place']])}
     <div class="card"><h2>Attainment and progress by group</h2><div class="tblwrap"><table><thead><tr><th class="nm">Group</th><th>Learners</th><th>Before</th><th>Now</th><th>Progress</th><th>ME+</th><th>AE</th><th>Moved up 1+ level</th><th>Attainment</th><th>Progress (level movement)</th></tr></thead><tbody>
     ${A.G.map(x=>`<tr><td class="nm"><b>${esc(x.n)}</b></td><td>${x.count}</td><td>${x.b??'—'}${x.b!=null?'%':''}</td><td>${x.now??'—'}${x.now!=null?'%':''}</td><td>${pts(x.b,x.now)}</td><td>${x.me??'—'}${x.me!=null?'%':''}</td><td>${x.ae??'—'}${x.ae!=null?'%':''}</td><td>${x.bt??'—'}${x.bt!=null?'%':''}</td><td>${ivLv(x.att)}</td><td>${progChip(x.prog)}</td></tr>`).join('')}</tbody></table></div></div>
     <div class="grid2"><div class="card"><h2>LSRW strands</h2><div class="tblwrap"><table><thead><tr><th class="nm">Skill</th><th>Before</th><th>Now</th><th>Level now</th></tr></thead><tbody>${A.strands.map(x=>`<tr><td class="nm">${IVFN[x.f]}</td><td>${x.b??'—'}${x.b!=null?'%':''}</td><td>${x.n??'—'}${x.n!=null?'%':''}</td><td>${ivLvP(x.n)}</td></tr>`).join('')}</tbody></table></div>
-      <h2 style="margin-top:16px">Six-point scale (working descriptors)</h2><div class="tblwrap"><table><tbody>${IVLV.map((n,i)=>`<tr><td class="nm">${ivLv(i)}</td><td>${i<5?IV.set.scale[i]+'%+':'below '+IV.set.scale[4]+'%'}</td><td style="text-align:left;white-space:normal;font-size:13px">${IVLVD[i]}</td></tr>`).join('')}</tbody></table></div>
-      <div class="note">School working descriptors for intervention tracking, aligned to the six-point scale of the UAE School Inspection Framework. Not official ADEK wording. Progress is shown as level movement and stops at Very good.</div></div>
+      <h2 style="margin-top:16px">ADEK scale (working descriptors)</h2><div class="tblwrap"><table><tbody>${IVLV.map((n,i)=>`<tr><td class="nm">${ivLv(i)}</td><td>${i<4?IV.set.scale[i]+'%+':'below '+IV.set.scale[3]+'%'}</td><td style="text-align:left;white-space:normal;font-size:13px">${IVLVD[i]}</td></tr>`).join('')}</tbody></table></div>
+      <div class="note">School working descriptors for intervention tracking, aligned to the ADEK scale of the UAE School Inspection Framework. Not official ADEK wording. Progress is shown as level movement and stops at Very good.</div></div>
     <div class="card"><h2>What Outstanding needs</h2><ul style="list-style:none;padding:0;margin:0;line-height:1.9">${A.checks.map(c=>`<li>${c[2]?'✅':'⬜'} <b>${esc(c[0])}</b> · ${esc(c[1])}</li>`).join('')}</ul>
       ${miss.length?`<h2 style="margin-top:14px">Next steps to Outstanding</h2><ol>${miss.map(c=>`<li>${esc(c[1])}</li>`).join('')}</ol>`:'<p class="note">All evidence areas are in place. Keep progress above expected for every group.</p>'}</div></div>`; }
 async function adekXlsx(){ const {g,sec,t}=ivF(); const A=adekData(g,sec,t); const lab=`${g?'Grade '+g:'All grades'}${sec?' '+sec:''} · ${t==='Y'?'Whole year':'Term '+t}`;
@@ -1319,7 +1443,7 @@ async function adekDocx(){ const {g,sec,t}=ivF(); const A=adekData(g,sec,t); con
     H('2. LSRW strands'),T([['Skill','Before %','Now %','Level now'],...A.strands.map(x=>[IVFN[x.f],x.b??'—',x.n??'—',lvName(x.n)].map(String))],[30,20,20,30]),
     H('3. Outstanding evidence checklist'),T([['Standard','Evidence','In place'],...A.checks.map(c=>[c[0],c[1],c[2]?'Yes':'Not yet'])],[20,65,15],true,(i,j,c)=>i&&j===2?(c==='Yes'?'CDEBD2':'F8D4D0'):null),
     H('4. Next steps to Outstanding'),...(A.checks.filter(c=>!c[2]).map((c,i)=>P(`${i+1}. ${c[1]}`))),
-    P('Six-point scale thresholds (school-set): '+IVLV.map((n,i)=>i<5?`${n} ${IV.set.scale[i]}%+`:`${n} below ${IV.set.scale[4]}%`).join(' · ')+'. Working descriptors aligned to the UAE School Inspection Framework; not official ADEK wording.',{it:true,before:120,size:17}),P(''),T(sigRow(),[25,25,25,25],false)];
+    P('ADEK scale thresholds (school-set): '+IVLV.map((n,i)=>i<4?`${n} ${IV.set.scale[i]}%+`:`${n} below ${IV.set.scale[3]}%`).join(' · ')+'. Working descriptors aligned to the UAE School Inspection Framework; not official ADEK wording.',{it:true,before:120,size:17}),P(''),T(sigRow(),[25,25,25,25],false)];
   await saveDoc(new L.Document({sections:[{properties:{page:{size:{orientation:L.PageOrientation.LANDSCAPE},margin:{top:700,bottom:700,left:800,right:800}}},children:ch}]}),`GVIS_ADEK_Intervention_Evidence_${fname(lab)}.docx`); }catch(e){ toast('Download failed: '+(e?.message||e),5000); } }
 
 /* ---- REPORT CARDS ---- */
@@ -1341,7 +1465,7 @@ function autoComment(l,t){ const d=reportData(l,t); const fn=l.full_name.split('
   if(exitReady(l)) s+=` ${fn} has been at AE for two months and is ready to exit the programme.`;
   return s; }
 function ivReports(){ const {g,sec,t}=ivF(); const L=ivLearners(g,sec,true);
-  $('#ivBody').innerHTML=`<div class="card"><div class="row"><div class="sub" style="margin:0;flex:1">For each learner: what before, what now, the level on the six-point scale, progress as level movement, and next steps from the planner. ${esc(TERMN(t))} – change the Term above (Term 1, Term 2, or both together).</div>
+  $('#ivBody').innerHTML=`<div class="card"><div class="row"><div class="sub" style="margin:0;flex:1">For each learner: what before, what now, the level on the ADEK scale, progress as level movement, and next steps from the planner. ${esc(TERMN(t))} – change the Term above (Term 1, Term 2, or both together).</div>
     <div class="tools"><button class="btn ghost" data-iva="rcAuto" ${readOnly()?'disabled':''}>✍ Auto-write missing comments</button><button class="btn alt" data-iva="rcPrint">🖨 Print all</button><button class="btn" data-iva="rcDocx">⬇ All report cards (Word)</button></div></div></div>
     <div class="tblwrap"><table><thead><tr><th>SL No</th><th class="nm">Learner</th><th>Before</th><th>Now</th><th>Progress</th><th>Attainment</th><th>Progress level</th><th>Comment</th><th></th></tr></thead><tbody>${
     L.map(l=>{ const d=reportData(l,t); const c=String((IV.plans[l.id]?.comments||{})[t]||'').trim();
@@ -1375,7 +1499,7 @@ async function rcAutoAll(){ const {g,sec,t}=ivF(); const L=ivLearners(g,sec,true
 function rcPrint(list,t){ if(!list.length){ toast('No learners.'); return; }
   const pages=list.map(l=>`<div class="pg"><div class="top"><img src="${LOGO}"><div class="sc"><h1>GRACE VALLEY INDIAN SCHOOL – AL AIN</h1><div>Department of English · CBSE · ADEK</div></div><div class="doc"><b>ENGLISH INTERVENTION PROGRESS REPORT</b><span>${esc(TERMN(t))} · ${esc(S.year.label)}</span></div></div>
     ${rcHtml(l,t,true)}<div class="sig"><div>Subject Teacher<br>${esc(l.cls.teacher_name||'')}</div><div>Coordinator<br>${esc(IV.set.coord||'')}</div><div>Section Supervisor<br>${esc(IV.set.super||'')}</div><div>Principal<br>${esc(IV.set.principal||'')}</div><div>Parent</div></div>
-    <div class="foot"><span>Levels: ${IVLV.map((n,i)=>i<5?`${n} ${IV.set.scale[i]}%+`:`${n} below ${IV.set.scale[4]}%`).join(' · ')} · Bands: AE ${IV.set.ae}%+ · ME ${IV.set.me}%+</span><span>Generated by GVIS English Desk · ${new Date().toLocaleDateString('en-GB')}</span></div></div>`).join('');
+    <div class="foot"><span>Levels: ${IVLV.map((n,i)=>i<4?`${n} ${IV.set.scale[i]}%+`:`${n} below ${IV.set.scale[3]}%`).join(' · ')} · Bands: AE ${IV.set.ae}%+ · ME ${IV.set.me}%+</span><span>Generated by GVIS English Desk · ${new Date().toLocaleDateString('en-GB')}</span></div></div>`).join('');
   printWin('Intervention Report Cards','','',pages,'@page{size:A4 portrait;margin:10mm} body{font-size:10.5px} td,th{font-size:10px}'); }
 async function rcDocx(list,t){ if(!list.length){ toast('No learners.'); return; } try{ const {L,P,T,Banner,H}=await D();
   const secs=list.map(l=>{ const d=reportData(l,t); const p=IV.plans[l.id]||{};
@@ -1386,22 +1510,22 @@ async function rcDocx(list,t){ if(!list.length){ toast('No learners.'); return; 
       H('Monthly progress (%)'),T([d.ms,d.ms.map(k=>String(mPct(l,k)??'—'))],d.ms.map(()=>Math.floor(100/d.ms.length))),
       H('Strengths'),P(d.strengths.join('\n')||'—'),H('Next steps'),P(d.next.join('\n')||'—'),H("Teacher's comment"),P((p.comments||{})[t]||'\n\n'),H("Parent's comment"),P('_'.repeat(90)+'\n'+'_'.repeat(90),{color:'999999'}),P(''),
       T([[`Subject teacher\n\n${l.cls.teacher_name||''}`,`Coordinator\n\n${IV.set.coord||''}`,`Section supervisor\n\n${IV.set.super||''}`,`Principal\n\n${IV.set.principal||''}`,'Parent\n\n']],[20,20,20,20,20],false),
-      P(`Levels: ${IVLV.map((n,i)=>i<5?`${n} ${IV.set.scale[i]}%+`:`${n} below ${IV.set.scale[4]}%`).join(' · ')}. Bands: AE ${IV.set.ae}%+ · ME ${IV.set.me}%+ · BE below ${IV.set.me}%.`,{it:true,size:16,before:100})];
+      P(`Levels: ${IVLV.map((n,i)=>i<4?`${n} ${IV.set.scale[i]}%+`:`${n} below ${IV.set.scale[3]}%`).join(' · ')}. Bands: AE ${IV.set.ae}%+ · ME ${IV.set.me}%+ · BE below ${IV.set.me}%.`,{it:true,size:16,before:100})];
     return {properties:{page:{margin:{top:650,bottom:650,left:800,right:800}}},children:ch}; });
   const tl=t==='Y'?'T1_T2':'T'+t; await saveDoc(new L.Document({sections:secs}),fname(list.length>1?`Intervention_Reports_${list[0].cls.grade}${list.every(x=>x.cls.section===list[0].cls.section)?list[0].cls.section:''}_${tl}`:`Report_${list[0].full_name}_${tl}`)+'.docx'); }catch(e){ toast('Download failed: '+(e?.message||e),5000); } }
 
 /* ---- SETUP (coordinator) ---- */
 function ivSetup(){ if(!isCoord()){ $('#ivBody').innerHTML='<div class="card">Only the Coordinator / HOD can change the intervention setup.</div>'; return; } const s=IV.set; const ro=readOnly()?'disabled':'';
   const inp=(id,l,v)=>`<label class="field">${l}<input id="${id}" value="${esc(v??'')}" ${ro}></label>`;
-  $('#ivBody').innerHTML=`<div class="grid2"><div class="card"><h2>Levels and benchmarks</h2><div class="sub">Used only in the Intervention Desk (marks analysis keeps its own ME/AE in Settings).</div>
-    <div class="row">${inp('isAe','AE from %',s.ae)}${inp('isMe','ME from %',s.me)}</div><div class="row" style="margin-top:10px">${IVLV.slice(0,5).map((n,i)=>inp('isS'+i,n+' from %',s.scale[i])).join('')}</div>
+  $('#ivBody').innerHTML=`<div class="grid2"><div class="card"><h2>Levels and benchmarks</h2><div class="sub">Used only in Support &amp; Intervention (marks analysis keeps its own ME/AE in Settings).</div>
+    <div class="row">${inp('isAe','AE from %',s.ae)}${inp('isMe','ME from %',s.me)}</div><div class="row" style="margin-top:10px">${IVLV.slice(0,4).map((n,i)=>inp('isS'+i,n+' from %',s.scale[i])).join('')}</div>
     <div class="note">Learner level uses the six thresholds. Progress is shown as level movement (for example Weak → Acceptable) and stops at Very good. The group attainment judgement uses the same thresholds on the share of learners at ME or above.</div></div>
     <div class="card"><h2>Report card signatures</h2><div class="sub">Printed on report cards, the year plan and the evidence pack. The subject teacher comes from each division's English teacher.</div>
     <div class="row">${inp('isCoord','Coordinator',s.coord)}${inp('isSuper','Section supervisor',s.super)}${inp('isPrin','Principal',s.principal)}</div></div></div>
     <div class="card"><h2>Common observation comments</h2><div class="sub">One per line. They appear in the Observation drop-down in Monthly entry; teachers can still type their own.</div>
     <textarea id="isObs" rows="10" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit" ${ro}>${esc(obsList().join('\n'))}</textarea>
     <div class="row" style="margin-top:10px"><button class="btn ghost" data-iva="obsDef" ${ro}>Restore default comments</button><button class="btn" data-iva="setSave" ${ro}>Save setup</button></div></div>`; }
-async function setupSave(){ const d={...IV.set,ae:+$('#isAe').value||75,me:+$('#isMe').value||50,scale:[0,1,2,3,4].map(i=>+$('#isS'+i).value||IVS_DEF.scale[i]),coord:$('#isCoord').value.trim(),super:$('#isSuper').value.trim(),principal:$('#isPrin').value.trim(),obs:$('#isObs').value.trim()};
+async function setupSave(){ const d={...IV.set,ae:+$('#isAe').value||75,me:+$('#isMe').value||50,scale:[0,1,2,3,4].map(i=>(i<4?+$('#isS'+i).value:0)||IVS_DEF.scale[i]),coord:$('#isCoord').value.trim(),super:$('#isSuper').value.trim(),principal:$('#isPrin').value.trim(),obs:$('#isObs').value.trim()};
   const {error}=await sb.from('iv_settings').upsert({year_id:S.year.id,data:d,updated_at:new Date().toISOString()}); if(error){ toast(error.message,5000); return; } IV.set=d; toast('Setup saved.'); drawIV(); }
 
 /* ---- events ---- */
@@ -1479,9 +1603,8 @@ $('#mkPrint').onclick=printMarks;
 function printRubric(withMarks){ const c=curClass('#skClass'); const sk=S.skills.find(s=>s.code===$('#skSkill').value); if(!c||!sk) return;
   const fmt=d=>d?new Date(d).toLocaleDateString('en-GB'):'';
   const phase=c.grade<=5?'Phase 2 (Grades 1–5)':c.grade<=8?'Phase 3 (Grades 6–8)':'Phase 4 (Grades 9–12)';
-  const expect=t=>t==null?'':t>=16?'Above':t>=11?'In line':t>=6?'Below':'Well below';
-  const BC={Basic:'#F8D4D0',Emerging:'#FCE9B8',Developing:'#D3E4F5',Mastery:'#CDEBD2'};
-  const bshort={Basic:'B',Emerging:'E',Developing:'D',Mastery:'M'};
+  const expect=t=>{ if(t==null) return ''; const p=t/20*100; return p>=Number(S.an.ae_pct)?'Above':p>=Number(S.an.me_pct)?'In line':p>=weakPct()?'Below':'Well below'; };
+  const BC=BANDC; const bshort=BSHORT;
   const teacher=c.teacher_name||(isCoord()?'':(S.me.full_name||''));
   const n=Math.max(SK.students.length,30);
   // header rows
@@ -1509,12 +1632,12 @@ function printRubric(withMarks){ const c=curClass('#skClass'); const sk=S.skills
   const pc=(a,f)=>a.length?Math.round(a.filter(f).length/a.length*100)+'%':'';
   const avgOf=a=>a.length?(Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10):'';
   const rowsS=[['Students assessed',a=>a.length||''],['Class average /20',avgOf],
-    ['Mastery (16–20)',a=>pc(a,v=>v>=16)],['Developing (11–15)',a=>pc(a,v=>v>=11&&v<16)],['Emerging (6–10)',a=>pc(a,v=>v>=6&&v<11)],['Basic (0–5)',a=>pc(a,v=>v<6)],
-    ['<b>In line or above expectations</b>',a=>`<b>${pc(a,v=>v>=11)}</b>`]];
+    ...bandRanges20().map(r=>[`${r.band} (${r.lo}–${r.hi})`,a=>pc(a,v=>gvisBand(v)===r.band)]),
+    [`<b>Meeting expectations or above (ME ${Number(S.an.me_pct)}%+)</b>`,a=>`<b>${pc(a,v=>v/20*100>=Number(S.an.me_pct))}</b>`]];
   const summ=`<table class="summ"><thead><tr><th class="l">CLASS ANALYSIS</th><th>Task 1</th><th>Task 2</th><th>Task 3</th><th>Task 4</th><th>Overall (avg)</th></tr></thead><tbody>${
     rowsS.map(([lab,f])=>`<tr><td class="l">${lab}</td>${[1,2,3,4].map(t=>`<td>${withMarks?f(per[t]):''}</td>`).join('')}<td>${withMarks?f(avgs.map(Math.round)):''}</td></tr>`).join('')}</tbody></table>`;
   const key=`<div class="key"><div><b>Criteria (each /5):</b> ${sk.criteria.map((cr,k)=>`<span><b>C${k+1}</b> ${esc(cr)}</span>`).join('')}</div>
-    <div><b>Attainment bands (/20):</b> <span class="kb" style="background:${BC.Basic}">B · Basic 0–5 · well below expectations</span><span class="kb" style="background:${BC.Emerging}">E · Emerging 6–10 · below</span><span class="kb" style="background:${BC.Developing}">D · Developing 11–15 · in line</span><span class="kb" style="background:${BC.Mastery}">M · Mastery 16–20 · above</span></div>
+    <div><b>ADEK bands (/20):</b> ${bandRanges20().map(r=>`<span class="kb" style="background:${BANDC[r.band]}">${BSHORT[r.band]} · ${r.band} ${r.lo}–${r.hi}</span>`).join('')}</div>
     <div><b>Groups:</b> SEND Special Educational Needs · G&amp;T Gifted &amp; Talented &nbsp;|&nbsp; <b>Trend:</b> ▲ improving · ► steady · ▼ declining (first to latest task)</div></div>`;
   const w=window.open('','_blank'); if(!w){ toast('Allow pop-ups to print.'); return; }
   w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(sk.name)} Assessment Record – Grade ${c.grade}${esc(c.section)}</title><style>
@@ -1726,6 +1849,72 @@ $('#nlExp').onclick=async()=>{ await xbook(`GVIS_Students_${S.year.label}.xlsx`,
   widths:[7,30,8,9,12,12,12,26,10], left:[1,7], fill:(i,col,v)=>col===5&&v==='Yes'?XC.Emerging:col===6&&v==='Yes'?XC.ae:col===8&&v!=='active'?XC.be:null}]); };
 
 /* ---------- STAFF (coordinator) ---------- */
+/* ---------- ADD STAFF / RESET PASSWORD ---------- */
+function tempPw(){ const w=['Grace','Valley','English','Reader','Writer','Falcon','Desert','Oasis','Palm','Star']; const a=new Uint32Array(3); crypto.getRandomValues(a);
+  return `${w[a[0]%w.length]}${w[a[1]%w.length]}#${1000+a[2]%9000}`; }
+async function manageStaff(body){ const {data:{session}}=await sb.auth.getSession();
+  const r=await fetch(`${SUPABASE_URL}/functions/v1/manage-staff`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:`Bearer ${session?.access_token}`},body:JSON.stringify(body)});
+  let j={}; try{ j=await r.json(); }catch(_){} if(!r.ok||j.error) throw new Error(j.error||`Server error (${r.status})`); return j; }
+function shareMsg(name,email,pw){ return `Dear ${name},\n\nYour GVIS English Desk account is ready.\nLink: ${location.origin+location.pathname}\nUsername: ${showLogin(toLogin(email))}\nTemporary password: ${pw}\n\nPlease sign in and choose your own password.\n\n${S.me.full_name||'English Coordinator'}`; }
+function showShare(title,name,email,pw){ const msg=shareMsg(name,email,pw);
+  dialog(title,`<p>Share these sign-in details with <b>${esc(name)}</b> (WhatsApp or email). They will be asked to choose their own password at first sign-in.</p>
+    <textarea id="shMsg" rows="9" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit" readonly>${esc(msg)}</textarea>`,
+    [{label:'📋 Copy message',cls:'ghost',run:async()=>{ try{ await navigator.clipboard.writeText(msg); toast('Copied.'); }catch(_){ $('#shMsg').select(); document.execCommand('copy'); toast('Copied.'); } return true; }},
+     {label:'WhatsApp',cls:'alt',run:()=>{ window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank'); return true; }},{label:'Done'}]); }
+$('#addStaffBtn').onclick=()=>{ const pw=tempPw();
+  dialog('Add staff',`<div class="row"><label class="field" style="flex:1">Full name<input id="asName" placeholder="e.g. Ms. Riya Thomas"></label><label class="field" style="flex:1">Username (or email)<input id="asEmail" type="text" autocapitalize="none" placeholder="e.g. noufiya"></label></div>
+    <div class="row" style="margin-top:10px"><label class="field">Role<select id="asRole"><option value="teacher">Teacher</option><option value="hod">Head of Department (HOD)</option></select></label>
+      <label class="field">Temporary password<input id="asPw" value="${pw}"></label></div>
+    <div class="field" id="asClsWrap" style="margin-top:10px">Divisions (teacher can enter marks for)<div>${S.classes.map(c=>`<label style="display:inline-flex;gap:4px;align-items:center;margin:3px 10px 3px 0;font-weight:400;color:var(--ink)"><input type="checkbox" name="asCls" value="${c.id}" style="min-width:0;width:16px;height:16px;margin:0">${c.grade}${esc(c.section)}</label>`).join('')||'<small>No divisions yet.</small>'}</div></div>
+    <p class="note">The account is ready immediately – no email confirmation needed. You will get a message to share with the teacher.</p>`,
+    [{label:'Cancel',cls:'alt'},{label:'Create account',run:async()=>{ const name=$('#asName').value.trim(), email=$('#asEmail').value.trim(), pw2=$('#asPw').value.trim();
+      if(!name||!email){ toast('Enter name and username.'); return true; } if(pw2.length<6){ toast('Password must be at least 6 characters.'); return true; }
+      try{ await manageStaff({action:'create',full_name:name,email,role:$('#asRole').value,password:pw2,class_ids:[...document.querySelectorAll('[name=asCls]:checked')].map(x=>+x.value)}); }
+      catch(err){ toast(err.message,6000); return true; }
+      renderStaff(); setTimeout(()=>showShare('Account created ✓',name,email,pw2),50); }}]);
+  setTimeout(()=>{ const r=$('#asRole'); if(r) r.onchange=()=>{ $('#asClsWrap').style.display=r.value==='teacher'?'':'none'; };
+    const n=$('#asName'), u=$('#asEmail'); if(n&&u){ u.oninput=()=>{ u.dataset.touched='1'; }; n.oninput=()=>{ if(!u.dataset.touched) u.value=nameToUser(n.value); }; } },30); };
+$('#sfTbl').addEventListener('click',e=>{ const b=e.target.closest('[data-pwreset]'); if(!b) return; const tr=b.closest('tr'); const name=tr.children[0].textContent, email=tr.children[1].textContent; const pw=tempPw();
+  dialog('Reset password',`<p>Set a new temporary password for <b>${esc(name)}</b> (${esc(email)}). They will choose their own password at next sign-in.</p><label class="field">Temporary password<input id="rpPw" value="${pw}"></label>`,
+    [{label:'Cancel',cls:'alt'},{label:'Reset password',run:async()=>{ const p2=$('#rpPw').value.trim(); if(p2.length<6){ toast('At least 6 characters.'); return true; }
+      try{ await manageStaff({action:'reset',user_id:b.dataset.pwreset,password:p2}); }catch(err){ toast(err.message,6000); return true; }
+      renderStaff(); setTimeout(()=>showShare('Password reset ✓',name,email,p2),50); }}]); });
+
+/* ---------- IMPORT STAFF LIST (Name | Password | Classes) ---------- */
+$('#stfTpl').onclick=async()=>{ await xbook('GVIS_Staff_List_TEMPLATE.xlsx',[{name:'Staff',title:'Staff accounts · upload template',
+  head:['Name','Password (temporary, min 6)','Classes (ALL or e.g. 4A,4B)'],rows:[['Noufiya','Emp492','7A,7B,7C,8C'],['Salma','GVIS_2026','ALL']],
+  widths:[26,28,34],left:[0,2],input:[0,1,2],extraRows:30,freezeCols:1,
+  note:'Username = the name in lower case without spaces (e.g. Fathima Shirin → fathimashirin). ALL = Head of Department (full access). Each teacher must choose their own password at first sign-in.'}]); };
+function parseCls(v){ const t=String(v||'').toUpperCase().trim(); if(!t) return {all:false,list:[],bad:[]}; if(/^ALL$/.test(t)) return {all:true,list:[],bad:[]};
+  const list=[],bad=[]; t.split(/[,;\s]+/).filter(Boolean).forEach(x=>{ const m=x.match(/^(\d{1,2})([A-Z]{1,2})$/); if(m&&+m[1]>=3&&+m[1]<=12) list.push({grade:+m[1],section:m[2]}); else bad.push(x); }); return {all:false,list,bad}; }
+$('#stfImp').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  const all0=await readSheet(f); const hi=Math.max(0,all0.findIndex(r=>r.some(x=>/password/i.test(String(x)))));
+  const rows=all0.slice(hi+1).filter(r=>String(r[0]??'').trim()&&String(r[1]??'').trim());
+  const {data:staff}=await sb.from('staff').select('email,full_name,role'); const have=new Set((staff||[]).map(x=>showLogin(x.email).toLowerCase()));
+  const meName=nameToUser(S.me.full_name||'');
+  const L=rows.map((r,i)=>{ const name=String(r[0]).trim(), pw=String(r[1]).trim(), c=parseCls(r[2]); const user=nameToUser(name);
+    const errs=[]; if(!user) errs.push('name'); if(pw.length<6) errs.push('password under 6 characters'); if(c.bad.length) errs.push('unknown class: '+c.bad.join(', ')); if(!c.all&&!c.list.length) errs.push('no classes');
+    const exists=have.has(user); const isMe=meName&&(meName.startsWith(user)||user.startsWith(meName.split(/\s/)[0]));
+    return {i,name,pw,user,role:c.all?'hod':'teacher',cls:c.list,errs,exists,isMe,on:!errs.length&&!exists&&!isMe}; });
+  window.__stf=L;
+  dialog('Import staff list · preview',`<p><b>${L.filter(x=>x.on).length}</b> accounts will be created. Untick anyone you don't want (for example your own name – you already have an account).</p>
+    <div class="tblwrap" style="max-height:48vh"><table><thead><tr><th></th><th class="nm">Name</th><th>Username</th><th>Role</th><th style="text-align:left">Divisions</th><th>Note</th></tr></thead><tbody>${
+    L.map(x=>`<tr class="${x.errs.length?'rowbad':''}"><td><input type="checkbox" data-stf="${x.i}" ${x.on?'checked':''} ${x.errs.length?'disabled':''} style="min-width:0;width:16px;height:16px"></td><td class="nm">${esc(x.name)}</td><td><b>${esc(x.user)}</b></td>
+      <td>${x.role==='hod'?'HOD (ALL)':'Teacher'}</td><td style="text-align:left;white-space:normal">${x.cls.map(c=>c.grade+c.section).join(', ')||'—'}</td>
+      <td class="${x.errs.length?'err':''}">${x.errs.join('; ')||(x.exists?'<span style="color:var(--warn)">already has an account – skipped</span>':x.isMe?'<span style="color:var(--warn)">looks like you – skipped</span>':'')}</td></tr>`).join('')}</tbody></table></div>
+    <p class="note">Divisions that don't exist yet (e.g. 7C) are created for ${esc(S.year.label)}. Teachers sign in with their <b>username</b> and the password from your sheet, then choose their own password.</p>`,
+    [{label:'Cancel',cls:'alt'},{label:'Create accounts',run:async()=>{ const pick=L.filter(x=>document.querySelector(`[data-stf="${x.i}"]`)?.checked); if(!pick.length){ toast('Nothing selected.'); return true; }
+      // make sure every division exists
+      const need=[...new Map(pick.flatMap(x=>x.cls).map(c=>[c.grade+c.section,c])).values()].filter(c=>!S.classes.some(k=>k.grade===c.grade&&k.section===c.section));
+      if(need.length){ const {error}=await sb.from('classes').insert(need.map(c=>({year_id:S.year.id,grade:c.grade,section:c.section}))); if(error){ toast('Could not create divisions: '+error.message,6000); return true; } await loadYear(); }
+      const ok=[],bad=[]; let k=0;
+      for(const x of pick){ k++; $('#dlgH').textContent=`Creating accounts… ${k} / ${pick.length}`;
+        const ids=x.cls.map(c=>S.classes.find(z=>z.grade===c.grade&&z.section===c.section)?.id).filter(Boolean);
+        try{ await manageStaff({action:'create',full_name:x.name,username:x.user,role:x.role,password:x.pw,class_ids:ids}); ok.push(x); }catch(err){ bad.push([x,err.message]); } }
+      renderStaff();
+      setTimeout(()=>dialog('Staff import finished',`<p>✅ <b>${ok.length}</b> account(s) created${need.length?` · ${need.length} new division(s) added`:''}.</p>${bad.length?`<p class="err"><b>${bad.length} not created:</b></p><ul>${bad.map(([x,m])=>`<li>${esc(x.name)}: ${esc(m)}</li>`).join('')}</ul>`:''}
+        <p>Tell each teacher: open the app link, sign in with their <b>username</b> (e.g. <b>${esc(ok[0]?.user||'noufiya')}</b>) and the password from your sheet, then choose a new password.</p>`,[{label:'Done'}]),60); }}]); };
+
 async function renderStaff(){
   const [{data:staff},{data:tc}]=await Promise.all([sb.from('staff').select('*').order('role').order('full_name'), sb.from('teacher_classes').select('*')]);
   const has=new Set((tc||[]).map(x=>x.staff_id+'_'+x.class_id));
@@ -1739,10 +1928,10 @@ async function renderStaff(){
       <td><button class="btn ghost" data-tnsave="${c.id}" ${ro?'disabled':''}>Save</button></td>
       <td style="text-align:left;white-space:normal">${(tc||[]).filter(x=>x.class_id===c.id).map(x=>`<span class="pill">${esc(sname[x.staff_id]||'')}</span>`).join(' ')||'<small style="color:var(--muted)">None – tick below</small>'}</td>
       <td><button class="btn alt" data-tnhist="${c.id}" style="min-height:32px;padding:4px 10px">History</button></td></tr>`).join('')||'<tr><td colspan="5">No divisions yet. Upload a name list first.</td></tr>'}</tbody>`;
-  $('#sfTbl').innerHTML=`<thead><tr><th class="nm">Name</th><th>Email</th><th>Role</th><th style="text-align:left">Classes (${esc(S.year.label)})</th></tr></thead><tbody>${
-    (staff||[]).sort((a,b)=>order[a.role]-order[b.role]).map(s=>`<tr><td class="nm">${esc(s.full_name)}</td><td>${esc(s.email)}</td>
+  $('#sfTbl').innerHTML=`<thead><tr><th class="nm">Name</th><th>Email</th><th>Role</th><th style="text-align:left">Classes (${esc(S.year.label)})</th><th>Password</th></tr></thead><tbody>${
+    (staff||[]).sort((a,b)=>order[a.role]-order[b.role]).map(s=>`<tr><td class="nm">${esc(s.full_name)}</td><td>${esc(showLogin(s.email))}</td>
     <td>${s.id===S.me.id?`<span class="pill">${ROLE_LABEL[s.role]} (you)</span>`:`<select data-role="${s.id}">${['pending','teacher','hod','coordinator','disabled'].map(r=>`<option value="${r}" ${r===s.role?'selected':''}>${ROLE_LABEL[r]}</option>`).join('')}</select>`}</td>
-    <td style="text-align:left;white-space:normal">${s.role==='teacher'?S.classes.map(c=>`<label style="display:inline-flex;gap:3px;margin:2px 8px 2px 0;font-size:13px"><input type="checkbox" data-tc="${s.id}" value="${c.id}" ${has.has(s.id+'_'+c.id)?'checked':''}>${c.grade}${c.section}</label>`).join('')||'<small>Upload a name list first to create classes.</small>':['coordinator','hod'].includes(s.role)?'<small>All classes · full edit access</small>':'<small>Approve as teacher to assign classes</small>'}</td></tr>`).join('')}</tbody>`;
+    <td style="text-align:left;white-space:normal">${s.role==='teacher'?S.classes.map(c=>`<label style="display:inline-flex;gap:3px;margin:2px 8px 2px 0;font-size:13px"><input type="checkbox" data-tc="${s.id}" value="${c.id}" ${has.has(s.id+'_'+c.id)?'checked':''}>${c.grade}${c.section}</label>`).join('')||'<small>Upload a name list first to create classes.</small>':['coordinator','hod'].includes(s.role)?'<small>All classes · full edit access</small>':'<small>Approve as teacher to assign classes</small>'}</td><td>${s.id===S.me.id?'':`<button class="btn ghost" data-pwreset="${s.id}" style="min-height:30px;padding:3px 10px">Reset</button>`}${s.must_change_password?'<br><small style="color:var(--warn)">temporary</small>':''}</td></tr>`).join('')}</tbody>`;
 }
 $('#dvTbl').addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.tnsave){ const id=+b.dataset.tnsave; const c=S.classes.find(x=>x.id===id); const v=$(`[data-tn="${id}"]`).value.trim();
@@ -1761,7 +1950,146 @@ $('#sfTbl').addEventListener('change',async e=>{ const t=e.target;
     toast(error?error.message:(t.checked?'Class assigned.':'Class removed.')); } });
 
 /* ---------- SETTINGS (coordinator) ---------- */
-function renderSettings(){
+/* ---------- PROGRESS REPORTS ---------- */
+const RP={students:[],marks:{},sk:{},comments:{},cls:null};
+const STRONG={LISTENING:['understands the main idea well','listens carefully for details','answers listening questions accurately','stays focused during listening tasks'],
+ SPEAKING:['organises ideas clearly when speaking','pronounces words clearly','speaks with clarity and confidence','speaks fluently with good expression'],
+ READING:['identifies the central idea with evidence','makes sensible inferences','analyses texts thoughtfully','applies reading to new situations'],
+ WRITING:['writes with clear organisation','uses grammar accurately','uses a good range of vocabulary','completes writing tasks well'],
+ ORAL_READING:['reads fluently','reads words accurately','reads with good pace and intonation','reads aloud with expression'],
+ VOCABULARY:['spells new words correctly','uses words in correct sentences','organises vocabulary well','completes vocabulary tasks well'],
+ SPELL_BEE:['spells words correctly','writes neatly and legibly','manages time well','completes spelling tasks well']};
+const rpComps=()=>{ const t=$('#rpTerm').value; if(t==='Y') return S.comps; const set=t==='1'?['PA1','PA2','TE1']:['PA3','PA4','TE2']; return S.comps.filter(c=>set.includes(c.code)); };
+$('#rpClass').onchange=renderReports; $('#rpTerm').onchange=renderReports;
+async function renderReports(){
+  if(!$('#rpClass').options.length||$('#rpClass').dataset.y!=S.year.id){ $('#rpClass').innerHTML=S.classes.map(c=>`<option value="${c.id}">${classLabel(c)}${c.teacher_name?' · '+esc(c.teacher_name):''}</option>`).join(''); $('#rpClass').dataset.y=S.year.id; }
+  const c=S.classes.find(x=>x.id==$('#rpClass').value); RP.cls=c; if(!c){ $('#rpTbl').innerHTML='<tr><td>No divisions.</td></tr>'; return; }
+  RP.students=await roster(c.id); RP.marks={}; RP.sk={};
+  if(RP.students.length){ const ids=RP.students.map(s=>s.id);
+    const [m,k]=await Promise.all([sb.from('marks').select('*').in('student_id',ids).in('component_id',S.comps.map(x=>x.id)),
+      sb.from('skill_scores').select('*').eq('year_id',S.year.id).in('student_id',ids)]);
+    (m.data||[]).forEach(x=>RP.marks[x.student_id+'_'+x.component_id]=x); (k.data||[]).forEach(x=>(RP.sk[x.student_id]??=[]).push(x)); }
+  $('#rpTbl').innerHTML=`<thead><tr><th>SL No</th><th class="nm">Student</th><th>PA/TE %</th><th>Level</th><th style="text-align:left">Skill bands</th><th></th></tr></thead><tbody>${
+    RP.students.map((s,i)=>{ const d=rpData(s); return `<tr><td>${slOf(s,i)}</td><td class="nm">${esc(s.full_name)}</td><td>${d.pct??'–'}${d.pct!=null?'%':''}</td><td>${lvChip(d.pct)}</td>
+      <td style="text-align:left;white-space:normal">${d.skills.filter(x=>x.avg!=null).map(x=>`<span class="chip ${bandCls(x.band)}" title="${esc(x.name)} ${x.avg}/20">${esc(x.name)}</span>`).join(' ')||'<small style="color:var(--muted)">no skill scores</small>'}</td>
+      <td style="white-space:nowrap"><button class="btn ghost" data-rpv="${s.id}" style="min-height:32px;padding:4px 10px">View</button> <button class="btn alt" data-rpp="${s.id}" style="min-height:32px;padding:4px 10px">🖨</button></td></tr>`; }).join('')||'<tr><td colspan="6">No students in this class.</td></tr>'}</tbody>`;
+}
+function rpData(s){ const c=RP.cls, comps=rpComps(); let g=0,x=0;
+  const mk=comps.map(cp=>{ const m=RP.marks[s.id+'_'+cp.id]; const max=mx(cp,c.grade); const v=m?.absent?'AB':(m&&m.score!=null?Number(m.score):null);
+    if(typeof v==='number'){ g+=v; x+=max; } return {code:cp.code,label:cp.label,max,v,pct:typeof v==='number'?Math.round(v/max*1000)/10:null}; });
+  const pct=x?Math.round(g/x*1000)/10:null;
+  const rows=RP.sk[s.id]||[];
+  const skills=S.skills.filter(k=>c.grade>=k.grade_min&&c.grade<=k.grade_max).map(k=>{ const L=rows.filter(r=>r.skill_code===k.code&&r.total!=null);
+    const avg=L.length?Math.round(L.reduce((a,r)=>a+r.total,0)/L.length*10)/10:null;
+    const crit=[1,2,3,4].map(i=>{ const v=L.map(r=>r['c'+i]).filter(q=>q!=null); return {i,name:k.criteria[i-1],avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:null}; });
+    return {code:k.code,name:k.name,avg,band:avg==null?'':gvisBand(avg),tasks:L.length,crit}; });
+  const allCrit=skills.flatMap(k=>k.crit.filter(q=>q.avg!=null).map(q=>({...q,k})));
+  const strengths=allCrit.filter(q=>q.avg>=4).sort((a,b)=>b.avg-a.avg).slice(0,3).map(q=>`${q.k.name}: ${STRONG[q.k.code]?.[q.i-1]||q.name}.`);
+  if(pct!=null&&pct>=Number(S.an.ae_pct)) strengths.unshift(`PA/TE results are above expectations (${pct}%).`);
+  const next=allCrit.filter(q=>q.avg<=3).sort((a,b)=>a.avg-b.avg).slice(0,3).map(q=>`${q.k.name}: ${NEXT[q.k.code]?.[q.i-1]||'Practise '+q.name.toLowerCase()+'.'}`);
+  if(pct!=null&&pct<Number(S.an.me_pct)) next.unshift(`Revise key concepts from recent PA/TE lessons and read for 15 minutes every day to reach ${Number(S.an.me_pct)}%.`);
+  return {mk,pct,skills,strengths:strengths.slice(0,4),next:next.slice(0,4)}; }
+function rpComment(s,d){ if(RP.comments[s.id]!=null) return RP.comments[s.id]; const fn=s.full_name.split(' ')[0];
+  const sk=d.skills.filter(k=>k.avg!=null).sort((a,b)=>b.avg-a.avg); const lv=lvl(d.pct);
+  const p1=d.pct==null?`${fn} has started the year's English assessments.`:lv==='ae'?`${fn} has worked very well in English and is above expectations (${d.pct}%).`:lv==='me'?`${fn} is making steady progress in English and is meeting expectations (${d.pct}%).`:`${fn} is working towards the expected level in English (${d.pct}%) and will benefit from regular practice at home.`;
+  const p2=sk.length>1?` ${fn}'s strongest skill is ${sk[0].name.toLowerCase()}; the next focus is ${sk.at(-1).name.toLowerCase()}.`:sk.length?` ${fn} is ${sk[0].band.toLowerCase()} in ${sk[0].name.toLowerCase()}.`:'';
+  return p1+p2+' Keep it up!'; }
+function rpPage(s,i){ const c=RP.cls, d=rpData(s); const t=$('#rpTerm'); const term=t.options[t.selectedIndex].text;
+  const BC=BANDC, LC={ae:'#CDEBD2',me:'#D3E4F5',be:'#F8D4D0'};
+  return `<div class="pg"><div class="top"><img src="${LOGO}"><div class="sc"><h1>GRACE VALLEY INDIAN SCHOOL – AL AIN</h1><div>Department of English · CBSE · ADEK</div></div><div class="doc"><b>ENGLISH PROGRESS REPORT</b><span>${esc(S.year.label)} · ${esc(term)}</span></div></div>
+  <table class="meta"><tr><td><b>Student:</b> ${esc(s.full_name)}</td><td><b>Grade &amp; Division:</b> ${c.grade} ${esc(c.section)}</td><td><b>SL No:</b> ${slOf(s,i)}</td><td><b>English Teacher:</b> ${esc(c.teacher_name||'')}</td></tr></table>
+  <h3>1. Assessments (PA / TE)</h3><table class="g"><tr><th>Assessment</th>${d.mk.map(m=>`<th>${esc(m.code)}</th>`).join('')}<th>Overall</th></tr>
+   <tr><td><b>Mark</b></td>${d.mk.map(m=>`<td>${m.v==null?'–':m.v==='AB'?'AB':m.v+' / '+m.max}</td>`).join('')}<td><b>${d.pct??'–'}${d.pct!=null?'%':''}</b></td></tr>
+   <tr><td><b>Level</b></td>${d.mk.map(m=>{ const l=lvl(m.pct); return `<td style="background:${l?LC[l]:'#fff'}">${l?{ae:'AE',me:'ME',be:'Below'}[l]:''}</td>`; }).join('')}<td style="background:${lvl(d.pct)?LC[lvl(d.pct)]:'#fff'}"><b>${lvl(d.pct)?{ae:'Above expectations',me:'Meeting expectations',be:'Below expectations'}[lvl(d.pct)]:''}</b></td></tr></table>
+  <h3>2. Language skills (GVIS rubric, out of 20)</h3><table class="g"><tr><th style="text-align:left">Skill</th><th>Tasks</th><th>Average /20</th><th>Band</th><th style="text-align:left">Criteria (average /5)</th></tr>
+   ${d.skills.map(k=>`<tr><td style="text-align:left"><b>${esc(k.name)}</b></td><td>${k.tasks||'–'}</td><td><b>${k.avg??'–'}</b></td><td style="background:${k.band?BC[k.band]:'#fff'}"><b>${k.band||'–'}</b></td><td style="text-align:left;font-size:9px">${k.crit.map(q=>`${esc(q.name)}: ${q.avg==null?'–':Math.round(q.avg*10)/10}`).join(' · ')}</td></tr>`).join('')}</table>
+  <div class="two"><div><h3>3. Strengths</h3><ul>${d.strengths.map(x=>`<li>${esc(x)}</li>`).join('')||(d.skills.some(k=>k.avg!=null)?'<li>Shows effort in class; strengths will grow by practising the next steps.</li>':'<li>Will be shown once rubric marks are entered.</li>')}</ul></div>
+   <div><h3>4. Next steps</h3><ul>${d.next.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>Keep reading every day and keep up the good work.</li>'}</ul></div></div>
+  <h3>5. Teacher's comment</h3><div class="cm">${esc(rpComment(s,d))}</div>
+  <div class="key"><b>Key:</b> AE = Above Expectations (${Number(S.an.ae_pct)}%+) · ME = Meeting Expectations (${Number(S.an.me_pct)}%+) · ADEK bands (/20): ${bandLegendText()}</div>
+  <div class="sig"><div>English Teacher</div><div>English Coordinator</div><div>Parent / Guardian</div></div></div>`; }
+function rpPrint(list){ const w=window.open('','_blank'); if(!w){ toast('Allow pop-ups to print.'); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>English Progress Reports</title><style>
+  @page{size:A4;margin:10mm} *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box} body{font-family:Arial,sans-serif;margin:0;color:#111;font-size:11px}
+  .pg{page-break-after:always;padding:2px} .pg:last-child{page-break-after:auto}
+  .top{display:flex;align-items:center;border-bottom:3px solid #1F3A5F;padding-bottom:6px;margin-bottom:8px} .top img{height:54px;margin-right:10px} .top .sc{flex:1} .top h1{margin:0;font-size:17px;color:#1F3A5F} .top .doc{text-align:right} .top .doc b{display:block;font-size:13px;color:#1F3A5F} .top .doc span{font-size:10px;color:#555}
+  table{border-collapse:collapse;width:100%} .meta td{border:1px solid #1F3A5F;padding:5px 7px} .g th,.g td{border:1px solid #8a95a5;padding:4px 5px;text-align:center} .g th{background:#1F3A5F;color:#fff;font-size:10px}
+  h3{color:#1F3A5F;font-size:12.5px;margin:12px 0 5px;border-bottom:1px solid #c9d1dc;padding-bottom:2px} ul{margin:0;padding-left:18px;line-height:1.6}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px} .cm{border:1px solid #c9d1dc;border-radius:6px;padding:8px;min-height:50px;line-height:1.5;background:#F7F9FC}
+  .key{font-size:9px;color:#555;margin-top:8px} .sig{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:34px} .sig div{border-top:1px solid #333;text-align:center;padding-top:3px}
+  </style></head><body>${list.map(([s,i])=>rpPage(s,i)).join('')}<script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`); w.document.close(); }
+$('#rpTbl').addEventListener('click',e=>{ const v=e.target.closest('[data-rpv]'), pr=e.target.closest('[data-rpp]');
+  if(pr){ const i=RP.students.findIndex(s=>s.id==pr.dataset.rpp); rpPrint([[RP.students[i],i]]); return; }
+  if(!v) return; const i=RP.students.findIndex(s=>s.id==v.dataset.rpv), s=RP.students[i], d=rpData(s);
+  dialog(`Progress report · ${s.full_name}`,`<p><b>PA/TE:</b> ${d.pct??'–'}${d.pct!=null?'%':''} ${lvChip(d.pct)}</p>
+    <p><b>Strengths</b></p><ul>${d.strengths.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>–</li>'}</ul><p><b>Next steps</b></p><ul>${d.next.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>–</li>'}</ul>
+    <label class="field">Teacher's comment (edit if needed)<textarea id="rpC" rows="4" style="padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit">${esc(rpComment(s,d))}</textarea></label>
+    <p class="note">Edits are used for printing in this session.</p>`,
+    [{label:'Close',cls:'alt'},{label:'🖨 Print',run:()=>{ RP.comments[s.id]=$('#rpC').value.trim(); rpPrint([[s,i]]); }}]); });
+$('#rpPrintAll').onclick=()=>{ if(!RP.students.length){ toast('No students in this class.'); return; } rpPrint(RP.students.map((s,i)=>[s,i])); };
+
+/* ---------- FULL BACKUP ---------- */
+$('#bkBtn').onclick=async()=>{ const y=S.year.id; $('#bkState').textContent='Collecting data…';
+  try{
+  const [enr,mk,sc,ip,ie,st]=await Promise.all([
+    fetchAll(()=>sb.from('enrollments').select('class_id,roll_no,student_id,students!inner(*)').eq('year_id',y)),
+    S.comps.length?fetchAll(()=>sb.from('marks').select('*').in('component_id',S.comps.map(c=>c.id))):[],
+    fetchAll(()=>sb.from('skill_scores').select('*').eq('year_id',y)),
+    fetchAll(()=>sb.from('intervention_plans').select('*').eq('year_id',y)),
+    fetchAll(()=>sb.from('iv_entries').select('*').eq('year_id',y)),
+    sb.from('staff').select('*').then(r=>r.data||[])]);
+  const cm=Object.fromEntries(S.classes.map(c=>[c.id,c])); const stu={};
+  enr.forEach(e=>stu[e.student_id]={...e.students,sl:e.roll_no,cls:cm[e.class_id]});
+  const byCls=(a,b)=>(a.cls?.grade-b.cls?.grade)||String(a.cls?.section).localeCompare(b.cls?.section)||(a.sl??999)-(b.sl??999);
+  const L=Object.values(stu).sort(byCls); const nm=id=>stu[id]?.full_name||'', cl=id=>stu[id]?.cls?`${stu[id].cls.grade}${stu[id].cls.section}`:'';
+  const M={}; mk.forEach(m=>{ (M[m.student_id]??={})[m.component_id]=m.absent?'AB':(m.score==null?'':Number(m.score)); });
+  const sheets=[
+   {name:'Students',title:'Students',head:['SL No','Student Name','Grade','Section','Gender','SEND','G&T','Status','English Teacher'],widths:[7,30,7,8,8,7,7,9,24],left:[1,8],
+    rows:L.map(s=>[s.sl??'',s.full_name,s.cls?.grade??'',s.cls?.section??'',s.gender||'',s.send?'Yes':'',s.gt?'Yes':'',s.status,s.cls?.teacher_name||''])},
+   {name:'Divisions',title:'Divisions & English teachers',head:['Grade','Section','English Teacher'],widths:[8,9,30],left:[2],rows:S.classes.map(c=>[c.grade,c.section,c.teacher_name||''])},
+   {name:'PA-TE Marks',title:'PA / TE marks',head:['Class','SL No','Student Name',...S.comps.map(c=>c.code)],widths:[7,7,30,...S.comps.map(()=>9)],left:[2],freezeCols:3,
+    rows:L.map(s=>[cl(s.id),s.sl??'',s.full_name,...S.comps.map(c=>M[s.id]?.[c.id]??'')])},
+   {name:'Skill Scores',title:'Skill rubric scores (criteria out of 5)',head:['Class','Student Name','Skill','Task','C1','C2','C3','C4','Total /20','Band'],widths:[7,28,14,6,6,6,6,6,9,12],left:[1],
+    rows:sc.filter(r=>stu[r.student_id]).map(r=>[cl(r.student_id),nm(r.student_id),S.skills.find(k=>k.code===r.skill_code)?.name||r.skill_code,r.task_no,r.c1??'',r.c2??'',r.c3??'',r.c4??'',r.total??'',gvisBand(r.total)]),
+    fill:(i,c,v)=>c===9&&v?XC[v]:null},
+   {name:'Intervention Plans',title:'Intervention plans',head:['Class','Student Name','Enrolled','Tier','Status','Entry date','Entry reason','SMART target','Strategies','Review date','Exit date','Parent notes','Teacher notes'],widths:[7,26,9,6,11,11,22,40,50,11,11,30,30],wrap:[6,7,8,11,12],left:[1],
+    rows:ip.filter(p=>stu[p.student_id]).map(p=>[cl(p.student_id),nm(p.student_id),p.in_program?'Yes':'',p.tier?`Tier ${p.tier}`:'',p.status,p.entry_date||'',p.entry_reason||'',p.target||'',p.strategies||'',p.review_date||'',p.exit_date||'',p.parent_notes||'',p.notes||''])},
+   {name:'Intervention Monthly',title:'Intervention monthly entries',head:['Class','Student Name','Month','Listening','Speaking','Reading','Writing','Vocabulary','Sessions','Observation'],widths:[7,26,8,10,10,10,10,11,9,40],wrap:[9],left:[1],
+    rows:ie.filter(r=>stu[r.student_id]).map(r=>[cl(r.student_id),nm(r.student_id),r.month,r.l??'',r.s??'',r.r??'',r.w??'',r.vocab??'',r.sessions??'',r.obs||''])},
+   {name:'Staff',title:'Staff accounts',head:['Name','Email','Role'],widths:[28,34,16],left:[0,1],freezeCols:1,rows:st.map(x=>[x.full_name,x.email,x.role])},
+   {name:'Settings',title:'Settings',head:['Setting','Value'],widths:[34,80],left:[0,1],freezeCols:1,rows:[
+     ...S.comps.map(c=>[`${c.code} max (Grades 3–5 / 6–12)`,`${Number(c.max_marks_g3_5??c.max_marks)} / ${Number(c.max_marks)}`]),
+     ['ME threshold',Number(S.an.me_pct)+'%'],['AE threshold',Number(S.an.ae_pct)+'%'],['Class status rules',S.an.status_rules.map(r=>`${r.status}: ${r.basis} ≥ ${Number(r.min)}%`).join(' · ')],
+     ...S.skills.map(k=>[`${k.name} criteria`,k.criteria.join(' · ')])]}];
+  sheets.forEach(sh=>sh.title=`Backup ${S.year.label} · ${sh.title}`);
+  await xbook(`GVIS_English_Desk_BACKUP_${S.year.label}_${new Date().toISOString().slice(0,10)}.xlsx`,sheets);
+  $('#bkState').textContent=`✓ Backup downloaded (${L.length} students, ${mk.length} marks, ${sc.length} skill scores)`;
+  }catch(err){ $('#bkState').textContent=''; toast('Backup failed: '+err.message,5000); } };
+
+/* ---------- ACADEMIC YEAR MANAGER ---------- */
+function nextLabel(l){ const m=String(l).match(/^(\d{4})-(\d{2})$/); return m?`${+m[1]+1}-${String((+m[2]+1)%100).padStart(2,'0')}`:''; }
+function renderYearMgr(){ const cur=S.years.find(y=>y.is_current)||S.year;
+  $('#yrMgr').innerHTML=`<div class="tblwrap" style="max-height:220px;margin-bottom:12px"><table><thead><tr><th class="nm">Year</th><th>Current</th><th>Status</th></tr></thead><tbody>${
+    S.years.map(y=>`<tr><td class="nm"><b>${esc(y.label)}</b></td><td>${y.is_current?'✔':''}</td><td>${y.is_archived?'<span class="pill">Archived · read-only</span>':'<span class="pill" style="background:#DDF3E3">Open</span>'}</td></tr>`).join('')}</tbody></table></div>
+    <div class="row"><label class="field">New year label<input id="nyLabel" value="${esc(nextLabel(cur?.label))}" placeholder="2027-28"></label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="nyProm" checked> Move students up one grade</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="nyCarry" checked> Carry forward open intervention</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="nyArch" checked> Archive ${esc(cur?.label||'')} (read-only)</label>
+      <button class="btn danger" id="nyGo">Start new year…</button></div>
+    <p class="note">New-year divisions keep the same section letters (4A → 5A). English teacher names and teacher access are set again for the new year in <b>Staff &amp; Divisions</b>. A new Grade 3 intake is added with a name-list upload.</p>`;
+  $('#nyGo').onclick=()=>{ const lab=$('#nyLabel').value.trim(); if(!/^\d{4}-\d{2}$/.test(lab)){ toast('Use the format 2027-28'); return; }
+    dialog('Start a new academic year',`<p>This will make <b>${esc(lab)}</b> the current year and copy all settings.</p><ul>
+      ${$('#nyProm').checked?'<li>Active students move up one grade; Grade 12 become alumni.</li>':''}${$('#nyCarry').checked?'<li>Open intervention plans carry forward.</li>':''}${$('#nyArch').checked?`<li>${esc(cur.label)} becomes read-only (nothing is deleted).</li>`:''}</ul>
+      <p><b>Step 1:</b> <button class="btn ghost" id="nyBk" type="button">⬇ Download backup first</button></p>
+      <label class="field"><b>Step 2:</b> type <b>${esc(lab)}</b> to confirm<input id="nyConf" autocomplete="off"></label>`,
+      [{label:'Cancel',cls:'alt'},{label:'Start new year',cls:'danger',run:async()=>{ if($('#nyConf').value.trim()!==lab){ toast('Type the year exactly to confirm.'); return true; }
+        const {data,error}=await sb.rpc('start_new_year',{p_from:cur.id,p_label:lab,p_promote:$('#nyProm').checked,p_carry:$('#nyCarry').checked,p_archive:$('#nyArch').checked});
+        if(error){ toast(error.message,6000); return true; }
+        toast(`${lab} started: ${data.promoted} promoted · ${data.alumni} alumni · ${data.carried} plans carried · ${data.divisions} divisions`,8000); await boot(); }}]);
+    setTimeout(()=>{ const b=$('#nyBk'); if(b) b.onclick=()=>$('#bkBtn').click(); },50); };
+}
+
+function renderSettings(){ renderYearMgr();
   $('#setComp').innerHTML=`<thead><tr><th>Code</th><th class="nm">Name</th><th>Max marks<br><small>Grades 3–5</small></th><th>Max marks<br><small>Grades 6–12</small></th><th></th></tr></thead><tbody>${S.comps.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td class="nm"><input style="width:240px;text-align:left" data-cl="${c.id}" value="${esc(c.label)}"></td><td><input data-cm5="${c.id}" value="${Number(c.max_marks_g3_5??c.max_marks)}" inputmode="decimal"></td><td><input data-cm="${c.id}" value="${Number(c.max_marks)}" inputmode="decimal"></td><td><button class="btn ghost" data-csave="${c.id}">Save</button></td></tr>`).join('')}</tbody>`;
   $('#setBands').innerHTML=`<thead><tr><th class="nm">Band</th><th>Minimum %</th><th></th></tr></thead><tbody>${S.bands.map(b=>`<tr><td class="nm"><span class="chip a-${b.band.replace(/\s/g,'')}">${esc(b.band)}</span></td><td><input data-bm="${b.id}" value="${Number(b.min_pct)}"></td><td><button class="btn ghost" data-bsave="${b.id}">Save</button></td></tr>`).join('')}</tbody>`;
   $('#setAn').innerHTML=`<div class="row"><label class="field">ME threshold (%)<input id="anMe" value="${Number(S.an.me_pct)}"></label><label class="field">AE threshold (%)<input id="anAe" value="${Number(S.an.ae_pct)}"></label></div>
