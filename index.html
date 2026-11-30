@@ -289,7 +289,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
     <section id="v-interv" class="hidden">
       <div class="card">
         <h2><span class="ps">PS5 · Care, guidance &amp; support</span>Support &amp; Intervention · English 3–12</h2>
-        <div class="sub">Find students who need support, enrol them, follow the month-wise year plan, record LSRW progress every month, and produce ADEK benchmark evidence and Term 1 / Term 2 progress report cards. Bands: <b>BE</b> below ME · <b>ME</b> Meeting · <b>AE</b> Above expectations.</div>
+        <div class="sub">Find students who need support, enrol them, follow the month-wise year plan, record LSRW progress every month, and produce ADEK benchmark evidence. Report cards for supported students are in Student Reports (support section added automatically). Bands: <b>BE</b> below ME · <b>ME</b> Meeting · <b>AE</b> Above expectations.</div>
         <div class="task-tabs" id="ivTabs"></div>
         <div class="row" style="margin-top:12px">
           <label class="field">Grade<select id="ivGrade"></select></label>
@@ -386,6 +386,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
         <div class="tblwrap"><table id="setSkills"></table></div></div>
           <div class="card"><h2>Full backup</h2><div class="sub">Downloads everything for the selected year in one colourful Excel file: students, divisions &amp; teachers, PA/TE marks, skill rubric scores, intervention plans and monthly entries, staff and settings. Do this at the end of every term and before starting a new year.</div>
         <button class="btn" id="bkBtn">⬇ Download full backup (Excel)</button> <span class="save-state" id="bkState"></span></div>
+      <div class="card"><h2>Automatic backups · every month</h2><div class="sub">On the <b>1st of every month</b> (6 am UAE time) a complete copy of the database – every table, all years – is saved automatically in a private online folder. Only the Coordinator and HOD can see or download these files. Once a term, download one and keep it in the school drive too.</div>
+        <div class="tools" style="margin-bottom:8px"><button class="btn ghost" id="abNow">💾 Save a copy now</button> <span class="save-state" id="abState"></span></div>
+        <div class="tblwrap"><table id="abList"></table></div></div>
       <div class="card"><h2>Academic years</h2><div class="sub">Start a new year at the end of the year. Settings are copied, students move up one grade (Grade 12 become alumni), open intervention plans carry forward, and the old year is kept read-only.</div>
         <div id="yrMgr"></div></div>
     </section>
@@ -426,6 +429,11 @@ function bandRanges20(){ const L=bandsDesc(); return L.map((b,i)=>{ const lo=skM
 function bandLegendHTML(){ return bandRanges20().map(r=>`<span class="chip ${bandCls(r.band)}">${r.band} ${r.lo}–${r.hi}</span>`).join(''); }
 function bandLegendText(){ return bandRanges20().map(r=>`${r.band} ${r.lo}–${r.hi}`).join(' · '); }
 const weakPct = () => TIER3_PCT;
+const EXPC={Above:'#CDEBD2','In line':'#D3E4F5',Below:'#FCE9B8','Well below':'#F8D4D0'};
+const EXPT={Above:'Above expectations','In line':'In line with expectations',Below:'Below expectations','Well below':'Well below expectations'};
+function expOf(t){ if(t==null||t==='') return ''; const p=Number(t)/20*100; return p>=Number(S.an.ae_pct)?'Above':p>=Number(S.an.me_pct)?'In line':p>=TIER3_PCT?'Below':'Well below'; }
+const chipE=t=>{ const e=expOf(t); return e?`<span class="chip" style="background:${EXPC[e]};color:#1A202C" title="${gvisBand(t)} (ADEK band)">${EXPT[e].replace(e,`<b>${e}</b>`)}</span>`:''; };
+function expRanges20(){ const ae=skMin(S.an.ae_pct), me=skMin(S.an.me_pct), w=skMin(TIER3_PCT); return [['Above',ae,20],['In line',me,ae-1],['Below',w,me-1],['Well below',0,w-1]]; }
 function adekBand(pct){ if(pct==null) return ''; for(const b of S.bands){ if(pct>=Number(b.min_pct)) return b.band; } return S.bands.at(-1)?.band||''; }
 const chipG = t => t==null?'':`<span class="chip ${bandCls(gvisBand(t))}">${gvisBand(t)}</span>`;
 const chipA = p => { const b=adekBand(p); return b?`<span class="chip a-${b.replace(/\s/g,'')}">${b}</span>`:''; };
@@ -743,7 +751,7 @@ $('#skClass').onchange=()=>{ fillSkillSel(); renderSkills(); };
 $('#skSkill').onchange=renderSkills;
 $('#skTasks').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.task=+b.dataset.t; renderSkills(); };
 async function renderSkills(){
-  $('#skLegend').innerHTML='<span>ADEK bands (/20):</span>'+bandLegendHTML()+'<span>· Avg = average of tasks entered</span>';
+  $('#skLegend').innerHTML='<span>Expectation (/20):</span>'+expRanges20().map(([e,lo,hi])=>`<span class="chip" style="background:${EXPC[e]};color:#1A202C">${EXPT[e].replace(e,`<b>${e}</b>`)} ${lo}–${hi}</span>`).join('')+'<span>· Avg = average of tasks entered · hover a label to see the ADEK band</span>';
   if(!$('#skSkill').options.length) fillSkillSel();
   $('#skTasks').innerHTML=[1,2,3,4].map(t=>`<button data-t="${t}" class="${t===S.task?'on':''}">Task ${t}</button>`).join('');
   const c=curClass('#skClass'); const sk=S.skills.find(s=>s.code===$('#skSkill').value);
@@ -756,7 +764,7 @@ async function renderSkills(){
   SK.tasks=Object.fromEntries((tk.data||[]).map(t=>[t.task_no,t]));
   const t=SK.tasks[S.task]; $('#skDate').value=t?.task_date||''; $('#skMode').value=t?.mode_of_task||'';
   const ro=readOnly(); $('#skDate').disabled=$('#skMode').disabled=ro;
-  let h=`<thead><tr><th>#</th><th class="nm">Student</th>${sk.criteria.map(cr=>`<th style="white-space:normal;min-width:90px">${esc(cr)}<br><small>(5)</small></th>`).join('')}<th>Attainment<br><small>(20)</small></th><th>Band</th>${[1,2,3,4].map(n=>`<th>T${n}</th>`).join('')}<th>Avg</th><th>Band</th></tr></thead><tbody>`;
+  let h=`<thead><tr><th>#</th><th class="nm">Student</th>${sk.criteria.map(cr=>`<th style="white-space:normal;min-width:90px">${esc(cr)}<br><small>(5)</small></th>`).join('')}<th>Attainment<br><small>(20)</small></th><th>Expectation</th>${[1,2,3,4].map(n=>`<th>T${n}</th>`).join('')}<th>Avg</th><th>Overall</th></tr></thead><tbody>`;
   SK.students.forEach((s,i)=>{ const r=SK.scores[s.id+'_'+S.task];
     h+=`<tr data-s="${s.id}"><td>${slOf(s,i)}</td><td class="nm">${esc(s.full_name)}</td>`;
     [1,2,3,4].forEach(k=>{ const v=r?.['c'+k]??''; h+=`<td><input data-k="${k}" value="${v}" inputmode="numeric" maxlength="1" class="${v===''?'empty':''}" aria-label="${esc(s.full_name)} ${esc(sk.criteria[k-1])}" ${ro?'disabled':''}></td>`; });
@@ -767,10 +775,10 @@ async function renderSkills(){
 }
 function skRowCalc(tr){ const sid=+tr.dataset.s; const vals=[...tr.querySelectorAll('input')].map(i=>i.value.trim());
   const tot=vals.every(v=>v==='')?null:vals.reduce((a,v)=>a+(v===''?0:+v),0);
-  tr.querySelector('.tot').innerHTML=tot==null?'':`<b>${tot}</b>`; tr.querySelector('.band').innerHTML=chipG(tot);
+  tr.querySelector('.tot').innerHTML=tot==null?'':`<b>${tot}</b>`; tr.querySelector('.band').innerHTML=chipE(tot);
   const all=[]; [1,2,3,4].forEach(n=>{ const t=n===S.task?tot:SK.scores[sid+'_'+n]?.total; tr.querySelector('.t'+n).textContent=t??'–'; if(t!=null) all.push(t); });
   const avg=all.length?Math.round(all.reduce((a,b)=>a+b,0)/all.length*10)/10:null;
-  tr.querySelector('.avg').textContent=avg??''; tr.querySelector('.aband').innerHTML=avg==null?'':chipG(Math.round(avg)); }
+  tr.querySelector('.avg').textContent=avg??''; tr.querySelector('.aband').innerHTML=avg==null?'':chipE(avg); }
 $('#skTbl').addEventListener('input',e=>{ const i=e.target; if(i.tagName!=='INPUT') return; i.value=i.value.replace(/[^0-5]/g,'').slice(0,1);
   if(i.value!==''){ const tds=[...i.closest('tr').querySelectorAll('input')]; const n=tds[tds.indexOf(i)+1]; if(n){ n.focus(); n.select(); } } });
 $('#skTbl').addEventListener('change',async e=>{ const i=e.target; if(i.tagName!=='INPUT') return; const tr=i.closest('tr'); const sid=+tr.dataset.s;
@@ -790,12 +798,12 @@ async function skExcel(full){ const c=curClass('#skClass'); const sk=S.skills.fi
   const per=full?6:4; const head=['SL No','Student Name']; const groups=[{label:'',span:2,color:XC.navy}];
   const tcol=['2C5282','2F6F8F','3B6E4F','6B4E8A'];
   [1,2,3,4].forEach(t=>{ const tk=SK.tasks?.[t]; groups.push({label:`TASK ${t}${full&&tk?.task_date?' · '+new Date(tk.task_date).toLocaleDateString('en-GB'):''}${full&&tk?.mode_of_task?' · '+tk.mode_of_task:''}`,span:per,color:tcol[t-1]});
-    sk.criteria.forEach(cr=>head.push(`T${t} ${cr} (5)`)); if(full) head.push(`T${t} Attainment (20)`,`T${t} Band`); });
-  if(full){ head.push('Average (20)','Overall band'); groups.push({label:'SUMMARY',span:2,color:'14284A'}); }
+    sk.criteria.forEach(cr=>head.push(`T${t} ${cr} (5)`)); if(full) head.push(`T${t} Attainment (20)`,`T${t} Expectation`); });
+  if(full){ head.push('Average (20)','Overall expectation'); groups.push({label:'SUMMARY',span:2,color:'14284A'}); }
   const bands=[];
   const rows=SK.students.map((s,i)=>{ const r=[slOf(s,i),s.full_name]; const B=[]; const tots=[];
-    [1,2,3,4].forEach(t=>{ const x=SK.scores[s.id+'_'+t]; [1,2,3,4].forEach(k=>r.push(full?(x?.['c'+k]??''):'')); if(full){ r.push(x?.total??'',gvisBand(x?.total)); B.push(x?.total!=null?gvisBand(x.total):null); if(x?.total!=null) tots.push(x.total); } });
-    if(full){ const avg=tots.length?Math.round(tots.reduce((a,b)=>a+b,0)/tots.length*10)/10:''; r.push(avg,avg===''?'':gvisBand(Math.round(avg))); B.push(avg===''?null:gvisBand(Math.round(avg))); }
+    [1,2,3,4].forEach(t=>{ const x=SK.scores[s.id+'_'+t]; [1,2,3,4].forEach(k=>r.push(full?(x?.['c'+k]??''):'')); if(full){ r.push(x?.total??'',x?.total!=null?EXPT[expOf(x.total)]:''); B.push(x?.total!=null?expOf(x.total):null); if(x?.total!=null) tots.push(x.total); } });
+    if(full){ const avg=tots.length?Math.round(tots.reduce((a,b)=>a+b,0)/tots.length*10)/10:''; r.push(avg,avg===''?'':EXPT[expOf(avg)]); B.push(avg===''?null:expOf(avg)); }
     bands.push(B); return r; });
   const crit=[...Array(16)].map((_,j)=>2+Math.floor(j/4)*per+(j%4));
   await xbook(`GVIS_${sk.name.replace(/\s/g,'')}_G${c.grade}${c.section}_${S.year.label}${full?'':'_TEMPLATE'}.xlsx`,[{name:sk.name,
@@ -803,9 +811,9 @@ async function skExcel(full){ const c=curClass('#skClass'); const sk=S.skills.fi
     widths:[7,28,...head.slice(2).map(h=>/Band/.test(h)?11:/Attainment|Average/.test(h)?11:9)],
     input:full?[]:crit, valid:crit.map(col=>({col,rule:wholeRule(0,5)})), extraRows:full?0:3,
     fill:(i,col)=>{ if(!full) return null; const off=col-2; if(off<0) return null; const t=Math.floor(off/per), k=off%per;
-      if(t<4&&k>=4){ const b=bands[i][t]; return b?XC[b]:XC.grey; } if(t>=4){ const b=bands[i][4]; return b?XC[b]:XC.grey; } return null; },
+      if(t<4&&k>=4){ const b=bands[i][t]; return b?EXPC[b].slice(1):XC.grey; } if(t>=4){ const b=bands[i][4]; return b?EXPC[b].slice(1):XC.grey; } return null; },
     bold:full?[...[0,1,2,3].flatMap(t=>[2+t*per+4]),2+4*per]:[],
-    note:full?`ADEK bands (/20): ${bandLegendText()}. Criteria are marked out of 5 each.`
+    note:full?`Expectation (/20): ${expRanges20().map(([e,lo,hi])=>`${EXPT[e]} ${lo}–${hi}`).join(' · ')}. Criteria are marked out of 5 each.`
       :`How to fill: type 0–5 in the yellow cells for each criterion. Keep SL No and names, save, then use “Import Excel” in the app. Criteria: ${sk.criteria.map((c,k)=>`C${k+1} ${c}`).join(' · ')}.`}]); }
 $('#skTpl').onclick=()=>skExcel(false); $('#skExp').onclick=()=>skExcel(true);
 $('#skImp').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
@@ -939,7 +947,7 @@ const IV_STATUS=['Open','In progress','Monitoring','Improved','Closed'];
 const IV_OBS=['Baseline taken','Needs one-step instructions repeated','Follows one-step instructions independently','Follows 2-step instructions now','Reads slowly; misses sight words','Fewer errors on 3rd read','Reads with better fluency and expression','Answers literal questions; needs support with inference','Answers in full sentences with support','Uses sentence frames confidently','Writes simple sentences independently','Joins sentences with and / but','Spelling of sight words improving','Learning new words steadily','Shy when speaking; answers in single words','Speaks in short sentences with support','Speaks more confidently in pairs','Buddy reading helping fluency','Works well with reading buddy','Needs more practice at home','Absent for several sessions','Attention drifts; needs short tasks','Good effort and improving','Ready to try grade-level texts','Close to exit: two months at AE'];
 const IVS_DEF={school:'Grace Valley Indian School, Al Ain',ae:75,me:50,scale:[90,75,60,50,35],obs:'',coord:'',super:'',principal:''};
 const IVHOL={summer:'July and August: Summer vacation · Home Learning Pack (reading log, audio stories, holiday diary, vocabulary list; parent signs weekly)',winter:'December: Winter break (3 weeks) · Home Learning Pack (storybooks, diary, word bingo; parent signs weekly)'};
-const IVTABS=[['home','Overview'],['find','Find & enrol'],['plan','Year plan & targets'],['entry','Monthly entry'],['adek','ADEK benchmarks'],['reports','Report cards'],['setup','Setup']];
+const IVTABS=[['home','Overview'],['find','Find & enrol'],['plan','Year plan & targets'],['entry','Monthly entry'],['adek','ADEK benchmarks'],['setup','Setup']];
 const IV={tab:'home',st:{},rows:[],plans:{},ent:{},planners:{},set:{...IVS_DEF},undo:null,picked:new Set(),month:null};
 const addDays=(d,n)=>{ const x=new Date(d); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); };
 const yr0=()=>parseInt(String(S.year?.label||'').match(/\d{4}/)?.[0])||new Date().getFullYear();
@@ -1019,7 +1027,7 @@ async function loadIV(){
         reasons.push(`PA/TE: ${last} ${lp}%, average ${ov}% (below ME ${me}%)`);
         steps.push(`Re-teach key concepts from ${last}; weekly short check-ins and 15 minutes of daily reading practice.`); s.mkFocus={last,lp,ov}; } }
     S.skills.forEach(sk=>{ const L=s.sk[sk.code]; if(!L||!L.length) return;
-      const avg=Math.round(L.reduce((a,r)=>a+r.total,0)/L.length*10)/10; const band=gvisBand(avg);
+      const avg=Math.round(L.reduce((a,r)=>a+r.total,0)/L.length*10)/10; const band=EXPT[expOf(avg)].toLowerCase();
       if(avg/20*100<Number(S.an.me_pct)){ const t=avg/20*100<weakPct()?3:2; tier=Math.max(tier,t); weakSkills.push({sk,avg,band});
         const crit=[1,2,3,4].map(k=>{ const v=L.map(r=>r['c'+k]).filter(x=>x!=null); return {k,avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:null}; }).filter(x=>x.avg!=null&&x.avg<=2).sort((a,b)=>a.avg-b.avg);
         reasons.push(`${sk.name}: ${avg}/20 (${band})${crit.length?' – weakest: '+crit.slice(0,2).map(x=>sk.criteria[x.k-1]).join(', '):''}`);
@@ -1030,7 +1038,7 @@ async function loadIV(){
 }
 function byClass(a,b){ return a.cls.grade-b.cls.grade||a.cls.section.localeCompare(b.cls.section)||(a.sl??999)-(b.sl??999)||a.full_name.localeCompare(b.full_name); }
 function autoTarget(r,review){ const w=r.weakSkills?.[0]; const d=new Date(review).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); const fn=r.full_name.split(' ')[0];
-  if(w) return `By ${d}, ${fn} will raise ${w.sk.name} from ${w.avg}/20 (${w.band}) to at least ${skMin(S.an.me_pct)}/20 (${gvisBand(skMin(S.an.me_pct))}, meeting expectations), measured with the GVIS ${w.sk.name} rubric.`;
+  if(w) return `By ${d}, ${fn} will raise ${w.sk.name} from ${w.avg}/20 (${w.band}) to at least ${skMin(S.an.me_pct)}/20 (in line with expectations), measured with the GVIS ${w.sk.name} rubric.`;
   if(r.mkFocus) return `By ${d}, ${fn} will score at least ${Number(S.an.me_pct)}% (ME) in the next PA/TE, up from ${r.mkFocus.lp}%.`;
   return `By ${d}, ${fn} will reach at least ${IV.set.me}% (ME) in the monthly LSRW check, measured against the April baseline.`; }
 function planOf(r){ const p=IV.plans[r.id]; const review=p?.review_date||addDays(new Date(),42);
@@ -1071,7 +1079,7 @@ $('#ivTabs').onclick=e=>{ const b=e.target.closest('[data-ivt]'); if(!b) return;
 async function renderInterv(){ const grades=[...new Set(S.classes.map(c=>c.grade))].sort((a,b)=>a-b); const gv=$('#ivGrade').value;
   $('#ivGrade').innerHTML='<option value="">All</option>'+grades.map(g=>`<option ${g==gv?'selected':''}>${g}</option>`).join(''); ivFillSec();
   $('#ivBody').innerHTML='<div class="card">Loading intervention data…</div>'; await loadIV(); drawIV(); }
-function drawIV(){ $('#ivTabs').innerHTML=IVTABS.filter(([k])=>k!=='setup'||isCoord()).map(([k,l])=>`<button data-ivt="${k}" class="${k===IV.tab?'on':''}">${l}</button>`).join('');
+function drawIV(){ if(IV.tab==='reports') IV.tab='home'; $('#ivTabs').innerHTML=IVTABS.filter(([k])=>k!=='setup'||isCoord()).map(([k,l])=>`<button data-ivt="${k}" class="${k===IV.tab?'on':''}">${l}</button>`).join('');
   $('#ivTermF').classList.toggle('hidden',!['home','adek','reports'].includes(IV.tab));
   $('#ivObsList').innerHTML=[...new Set([...obsList(),...Object.values(IV.ent).flatMap(m=>Object.values(m).map(e=>e.obs).filter(Boolean))])].map(x=>`<option value="${esc(x)}">`).join('');
   ({home:ivHome,find:ivFind,plan:ivPlan,entry:ivEntry,adek:ivAdek,reports:ivReports,setup:ivSetup})[IV.tab](); }
@@ -1613,7 +1621,7 @@ function printRubric(withMarks){ const c=curClass('#skClass'); const sk=S.skills
   [1,2,3,4].forEach(t=>{ const tk=withMarks?SK.tasks[t]:null;
     h1+=`<th colspan="5" class="tk"><b>TASK ${t}</b> &nbsp;Date: ${tk?.task_date?esc(fmt(tk.task_date)):'__________'}<br><span>Mode: ${tk?.mode_of_task?esc(tk.mode_of_task):'______________________'}</span></th>`;
     [1,2,3,4].forEach(k=>h2+=`<th class="cr">C${k}</th>`); h2+=`<th class="at">/20</th>`; });
-  h1+=`<th colspan="4" class="sm">SUMMARY</th>`; h2+=`<th class="at">Avg</th><th class="cr">Band</th><th class="cr w-ex">Expectation</th><th class="cr">Trend</th>`;
+  h1+=`<th colspan="3" class="sm">SUMMARY</th>`; h2+=`<th class="at">Avg</th><th class="cr w-ex">Expectation</th><th class="cr">Trend</th>`;
   // body
   let body=''; const per={1:[],2:[],3:[],4:[]}, avgs=[];
   for(let i=0;i<n;i++){ const s=SK.students[i];
@@ -1623,21 +1631,21 @@ function printRubric(withMarks){ const c=curClass('#skClass'); const sk=S.skills
     [1,2,3,4].forEach(t=>{ const x=s&&withMarks?SK.scores[s.id+'_'+t]:null;
       [1,2,3,4].forEach(k=>body+=`<td>${x?.['c'+k]??''}</td>`);
       const tot=x?.total??null; if(tot!=null){ tots.push(tot); per[t].push(tot); }
-      body+=`<td class="at" style="${tot!=null?'background:'+BC[gvisBand(tot)]:''}"><b>${tot??''}</b></td>`; });
+      body+=`<td class="at" style="${tot!=null?'background:'+EXPC[expOf(tot)]:''}"><b>${tot??''}</b></td>`; });
     const avg=tots.length?Math.round(tots.reduce((a,b)=>a+b,0)/tots.length*10)/10:null; if(avg!=null) avgs.push(avg);
-    const b=avg==null?'':gvisBand(Math.round(avg));
+    const b=avg==null?'':expOf(avg);
     const trend=tots.length>=2?(tots.at(-1)>tots[0]?'▲':tots.at(-1)<tots[0]?'▼':'►'):'';
-    body+=`<td class="at"><b>${avg??''}</b></td><td style="${b?'background:'+BC[b]:''}"><b>${b?bshort[b]:''}</b></td><td class="ex">${avg==null?'':expect(Math.round(avg))}</td><td class="tr ${trend==='▲'?'up':trend==='▼'?'dn':''}">${trend}</td></tr>`; }
+    body+=`<td class="at"><b>${avg??''}</b></td><td class="ex" style="${b?'background:'+EXPC[b]:''}"><b>${b}</b></td><td class="tr ${trend==='▲'?'up':trend==='▼'?'dn':''}">${trend}</td></tr>`; }
   // class summary
   const pc=(a,f)=>a.length?Math.round(a.filter(f).length/a.length*100)+'%':'';
   const avgOf=a=>a.length?(Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10):'';
   const rowsS=[['Students assessed',a=>a.length||''],['Class average /20',avgOf],
-    ...bandRanges20().map(r=>[`${r.band} (${r.lo}–${r.hi})`,a=>pc(a,v=>gvisBand(v)===r.band)]),
+    ...expRanges20().map(([e,lo,hi])=>[`${EXPT[e]} (${lo}–${hi})`,a=>pc(a,v=>expOf(v)===e)]),
     [`<b>Meeting expectations or above (ME ${Number(S.an.me_pct)}%+)</b>`,a=>`<b>${pc(a,v=>v/20*100>=Number(S.an.me_pct))}</b>`]];
   const summ=`<table class="summ"><thead><tr><th class="l">CLASS ANALYSIS</th><th>Task 1</th><th>Task 2</th><th>Task 3</th><th>Task 4</th><th>Overall (avg)</th></tr></thead><tbody>${
     rowsS.map(([lab,f])=>`<tr><td class="l">${lab}</td>${[1,2,3,4].map(t=>`<td>${withMarks?f(per[t]):''}</td>`).join('')}<td>${withMarks?f(avgs.map(Math.round)):''}</td></tr>`).join('')}</tbody></table>`;
   const key=`<div class="key"><div><b>Criteria (each /5):</b> ${sk.criteria.map((cr,k)=>`<span><b>C${k+1}</b> ${esc(cr)}</span>`).join('')}</div>
-    <div><b>ADEK bands (/20):</b> ${bandRanges20().map(r=>`<span class="kb" style="background:${BANDC[r.band]}">${BSHORT[r.band]} · ${r.band} ${r.lo}–${r.hi}</span>`).join('')}</div>
+    <div><b>Expectation (/20):</b> ${expRanges20().map(([e,lo,hi])=>`<span class="kb" style="background:${EXPC[e]}">${EXPT[e]} ${lo}–${hi}</span>`).join('')}</div>
     <div><b>Groups:</b> SEND Special Educational Needs · G&amp;T Gifted &amp; Talented &nbsp;|&nbsp; <b>Trend:</b> ▲ improving · ► steady · ▼ declining (first to latest task)</div></div>`;
   const w=window.open('','_blank'); if(!w){ toast('Allow pop-ups to print.'); return; }
   w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(sk.name)} Assessment Record – Grade ${c.grade}${esc(c.section)}</title><style>
@@ -1672,7 +1680,7 @@ function printRubric(withMarks){ const c=curClass('#skClass'); const sk=S.skills
     <div class="doc"><b>${esc(sk.name.toUpperCase())} SKILL – ASSESSMENT RECORD</b><span>Rubric-based assessment · 4 criteria × 5 marks = Attainment /20</span></div></div>
   <div class="meta"><div><b>Grade &amp; Division:</b> ${c.grade} ${esc(c.section)}</div><div><b>Academic Year:</b> ${esc(S.year.label)}</div><div><b>ADEK Phase:</b> ${phase}</div>
     <div><b>Subject Teacher:</b> ${esc(teacher)||'____________________'}</div><div><b>No. of Students:</b> ${SK.students.length}</div><div><b>Skill:</b> ${esc(sk.name)}</div></div>
-  <table class="mx"><colgroup><col class="w-sl"><col class="w-nm"><col class="w-gp">${'<col>'.repeat(20)}<col><col><col class="w-ex"><col></colgroup>
+  <table class="mx"><colgroup><col class="w-sl"><col class="w-nm"><col class="w-gp">${'<col>'.repeat(20)}<col><col class="w-ex"><col></colgroup>
   <thead><tr>${h1}</tr><tr>${h2}</tr></thead><tbody>${body}</tbody></table>
   <div class="low">${summ}${key}</div>
   <div class="sig"><div>Subject Teacher</div><div>English Coordinator</div><div>Section Supervisor</div><div>Principal</div></div>
@@ -1969,10 +1977,15 @@ async function renderReports(){
     const [m,k]=await Promise.all([sb.from('marks').select('*').in('student_id',ids).in('component_id',S.comps.map(x=>x.id)),
       sb.from('skill_scores').select('*').eq('year_id',S.year.id).in('student_id',ids)]);
     (m.data||[]).forEach(x=>RP.marks[x.student_id+'_'+x.component_id]=x); (k.data||[]).forEach(x=>(RP.sk[x.student_id]??=[]).push(x)); }
-  $('#rpTbl').innerHTML=`<thead><tr><th>SL No</th><th class="nm">Student</th><th>PA/TE %</th><th>Level</th><th style="text-align:left">Skill bands</th><th></th></tr></thead><tbody>${
+  RP.comments={}; RP.term=$('#rpTerm').value;
+  if(RP.students.length){ const {data:cm}=await sb.from('report_comments').select('student_id,comment').eq('year_id',S.year.id).eq('term',RP.term).in('student_id',RP.students.map(s=>s.id));
+    (cm||[]).forEach(x=>{ if(x.comment) RP.comments[x.student_id]=x.comment; }); }
+  if(RP.ivY!==S.year.id){ try{ await loadIV(); RP.ivY=S.year.id; }catch(e){ console.warn('intervention data',e); } }
+  $('#rpTbl').innerHTML=`<thead><tr><th>SL No</th><th class="nm">Student</th><th>PA/TE %</th><th>Level</th><th style="text-align:left">Skills (expectation)</th><th>Support</th><th>Comment</th><th></th></tr></thead><tbody>${
     RP.students.map((s,i)=>{ const d=rpData(s); return `<tr><td>${slOf(s,i)}</td><td class="nm">${esc(s.full_name)}</td><td>${d.pct??'–'}${d.pct!=null?'%':''}</td><td>${lvChip(d.pct)}</td>
-      <td style="text-align:left;white-space:normal">${d.skills.filter(x=>x.avg!=null).map(x=>`<span class="chip ${bandCls(x.band)}" title="${esc(x.name)} ${x.avg}/20">${esc(x.name)}</span>`).join(' ')||'<small style="color:var(--muted)">no skill scores</small>'}</td>
-      <td style="white-space:nowrap"><button class="btn ghost" data-rpv="${s.id}" style="min-height:32px;padding:4px 10px">View</button> <button class="btn alt" data-rpp="${s.id}" style="min-height:32px;padding:4px 10px">🖨</button></td></tr>`; }).join('')||'<tr><td colspan="6">No students in this class.</td></tr>'}</tbody>`;
+      <td style="text-align:left;white-space:normal">${d.skills.filter(x=>x.avg!=null).map(x=>`<span class="chip" style="background:${EXPC[x.exp]}" title="${esc(x.name)} ${x.avg}/20 · ${EXPT[x.exp]}">${esc(x.name)} · ${x.exp}</span>`).join(' ')||'<small style="color:var(--muted)">no skill scores</small>'}</td>
+      <td>${rpIV(s)?`<span class="chip" style="background:#FCE9B8">Tier ${IV.plans[s.id]?.tier||2}</span>`:''}</td><td>${RP.comments[s.id]?'✅':'<small style="color:var(--muted)">auto</small>'}</td>
+      <td style="white-space:nowrap"><button class="btn ghost" data-rpv="${s.id}" style="min-height:32px;padding:4px 10px">View</button> <button class="btn alt" data-rpp="${s.id}" style="min-height:32px;padding:4px 10px">🖨</button></td></tr>`; }).join('')||'<tr><td colspan="8">No students in this class.</td></tr>'}</tbody>`;
 }
 function rpData(s){ const c=RP.cls, comps=rpComps(); let g=0,x=0;
   const mk=comps.map(cp=>{ const m=RP.marks[s.id+'_'+cp.id]; const max=mx(cp,c.grade); const v=m?.absent?'AB':(m&&m.score!=null?Number(m.score):null);
@@ -1982,7 +1995,7 @@ function rpData(s){ const c=RP.cls, comps=rpComps(); let g=0,x=0;
   const skills=S.skills.filter(k=>c.grade>=k.grade_min&&c.grade<=k.grade_max).map(k=>{ const L=rows.filter(r=>r.skill_code===k.code&&r.total!=null);
     const avg=L.length?Math.round(L.reduce((a,r)=>a+r.total,0)/L.length*10)/10:null;
     const crit=[1,2,3,4].map(i=>{ const v=L.map(r=>r['c'+i]).filter(q=>q!=null); return {i,name:k.criteria[i-1],avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:null}; });
-    return {code:k.code,name:k.name,avg,band:avg==null?'':gvisBand(avg),tasks:L.length,crit}; });
+    return {code:k.code,name:k.name,avg,exp:avg==null?'':expOf(avg),tasks:L.length,crit}; });
   const allCrit=skills.flatMap(k=>k.crit.filter(q=>q.avg!=null).map(q=>({...q,k})));
   const strengths=allCrit.filter(q=>q.avg>=4).sort((a,b)=>b.avg-a.avg).slice(0,3).map(q=>`${q.k.name}: ${STRONG[q.k.code]?.[q.i-1]||q.name}.`);
   if(pct!=null&&pct>=Number(S.an.ae_pct)) strengths.unshift(`PA/TE results are above expectations (${pct}%).`);
@@ -1992,21 +2005,31 @@ function rpData(s){ const c=RP.cls, comps=rpComps(); let g=0,x=0;
 function rpComment(s,d){ if(RP.comments[s.id]!=null) return RP.comments[s.id]; const fn=s.full_name.split(' ')[0];
   const sk=d.skills.filter(k=>k.avg!=null).sort((a,b)=>b.avg-a.avg); const lv=lvl(d.pct);
   const p1=d.pct==null?`${fn} has started the year's English assessments.`:lv==='ae'?`${fn} has worked very well in English and is above expectations (${d.pct}%).`:lv==='me'?`${fn} is making steady progress in English and is meeting expectations (${d.pct}%).`:`${fn} is working towards the expected level in English (${d.pct}%) and will benefit from regular practice at home.`;
-  const p2=sk.length>1?` ${fn}'s strongest skill is ${sk[0].name.toLowerCase()}; the next focus is ${sk.at(-1).name.toLowerCase()}.`:sk.length?` ${fn} is ${sk[0].band.toLowerCase()} in ${sk[0].name.toLowerCase()}.`:'';
+  const p2=sk.length>1?` ${fn}'s strongest skill is ${sk[0].name.toLowerCase()}; the next focus is ${sk.at(-1).name.toLowerCase()}.`:sk.length?` In ${sk[0].name.toLowerCase()}, ${fn} is ${EXPT[sk[0].exp].toLowerCase()}.`:'';
   return p1+p2+' Keep it up!'; }
+const rpIV=s=>!!(IV.plans&&IV.plans[s.id]?.in_program&&IV.st&&IV.st[s.id]);
+function rpIVHtml(s){ const l=IV.st[s.id], p=IV.plans[s.id]||{}; let d; try{ d=reportData(l,RP.term); }catch(e){ return ''; }
+  const f=v=>v==null?'—':v+'%';
+  return `<h3>5. English support programme (Tier ${p.tier||2})</h3><table class="g"><tr><td style="text-align:left" colspan="2"><b>Joined:</b> ${fdate(p.entry_date)||'—'}${p.entry_reason?' · '+esc(p.entry_reason):''}</td><td style="text-align:left" colspan="3"><b>Status:</b> ${esc(p.status||'Open')}${(p.focus||[]).length?' · <b>Focus:</b> '+esc(p.focus.map(x=>IVFN[x]||x).join(', ')):''}</td></tr>
+   ${p.target?`<tr><td style="text-align:left" colspan="5"><b>Target:</b> ${esc(p.target)}</td></tr>`:''}
+   ${(p.strategy_list||[]).length?`<tr><td style="text-align:left;font-size:9px" colspan="5"><b>Strategies:</b> ${esc(p.strategy_list.join(' · '))}</td></tr>`:''}
+   <tr><th style="text-align:left">Skill</th><th>Before</th><th>Now</th><th>Progress</th><th style="text-align:left">Next step</th></tr>
+   ${d.sk.filter(x=>x.b!=null||x.n!=null).map(x=>`<tr><td style="text-align:left"><b>${IVFN[x.f]}</b></td><td>${f(x.b)}</td><td>${f(x.n)}</td><td>${pts(x.b,x.n)}</td><td style="text-align:left;font-size:9px">${esc(nextStep(l,x.f,x))}</td></tr>`).join('')||'<tr><td colspan="5">Monthly entries will appear here once recorded.</td></tr>'}
+   <tr><td style="text-align:left"><b>Overall</b></td><td>${f(d.r.b)}</td><td><b>${f(d.r.n)}</b></td><td>${pts(d.r.b,d.r.n)}</td><td style="text-align:left">${esc(progText(d.r))}</td></tr></table>`; }
 function rpPage(s,i){ const c=RP.cls, d=rpData(s); const t=$('#rpTerm'); const term=t.options[t.selectedIndex].text;
-  const BC=BANDC, LC={ae:'#CDEBD2',me:'#D3E4F5',be:'#F8D4D0'};
+  const LC={ae:'#CDEBD2',me:'#D3E4F5',be:'#F8D4D0'}; const iv=rpIV(s);
   return `<div class="pg"><div class="top"><img src="${LOGO}"><div class="sc"><h1>GRACE VALLEY INDIAN SCHOOL – AL AIN</h1><div>Department of English · CBSE · ADEK</div></div><div class="doc"><b>ENGLISH PROGRESS REPORT</b><span>${esc(S.year.label)} · ${esc(term)}</span></div></div>
   <table class="meta"><tr><td><b>Student:</b> ${esc(s.full_name)}</td><td><b>Grade &amp; Division:</b> ${c.grade} ${esc(c.section)}</td><td><b>SL No:</b> ${slOf(s,i)}</td><td><b>English Teacher:</b> ${esc(c.teacher_name||'')}</td></tr></table>
   <h3>1. Assessments (PA / TE)</h3><table class="g"><tr><th>Assessment</th>${d.mk.map(m=>`<th>${esc(m.code)}</th>`).join('')}<th>Overall</th></tr>
    <tr><td><b>Mark</b></td>${d.mk.map(m=>`<td>${m.v==null?'–':m.v==='AB'?'AB':m.v+' / '+m.max}</td>`).join('')}<td><b>${d.pct??'–'}${d.pct!=null?'%':''}</b></td></tr>
    <tr><td><b>Level</b></td>${d.mk.map(m=>{ const l=lvl(m.pct); return `<td style="background:${l?LC[l]:'#fff'}">${l?{ae:'AE',me:'ME',be:'Below'}[l]:''}</td>`; }).join('')}<td style="background:${lvl(d.pct)?LC[lvl(d.pct)]:'#fff'}"><b>${lvl(d.pct)?{ae:'Above expectations',me:'Meeting expectations',be:'Below expectations'}[lvl(d.pct)]:''}</b></td></tr></table>
-  <h3>2. Language skills (GVIS rubric, out of 20)</h3><table class="g"><tr><th style="text-align:left">Skill</th><th>Tasks</th><th>Average /20</th><th>Band</th><th style="text-align:left">Criteria (average /5)</th></tr>
-   ${d.skills.map(k=>`<tr><td style="text-align:left"><b>${esc(k.name)}</b></td><td>${k.tasks||'–'}</td><td><b>${k.avg??'–'}</b></td><td style="background:${k.band?BC[k.band]:'#fff'}"><b>${k.band||'–'}</b></td><td style="text-align:left;font-size:9px">${k.crit.map(q=>`${esc(q.name)}: ${q.avg==null?'–':Math.round(q.avg*10)/10}`).join(' · ')}</td></tr>`).join('')}</table>
+  <h3>2. Language skills (GVIS rubric, out of 20)</h3><table class="g"><tr><th style="text-align:left">Skill</th><th>Tasks</th><th>Average /20</th><th>Expectation</th><th style="text-align:left">Criteria (average /5)</th></tr>
+   ${d.skills.map(k=>`<tr><td style="text-align:left"><b>${esc(k.name)}</b></td><td>${k.tasks||'–'}</td><td><b>${k.avg??'–'}</b></td><td style="background:${k.exp?EXPC[k.exp]:'#fff'}"><b>${k.exp?EXPT[k.exp]:'–'}</b></td><td style="text-align:left;font-size:9px">${k.crit.map(q=>`${esc(q.name)}: ${q.avg==null?'–':Math.round(q.avg*10)/10}`).join(' · ')}</td></tr>`).join('')}</table>
   <div class="two"><div><h3>3. Strengths</h3><ul>${d.strengths.map(x=>`<li>${esc(x)}</li>`).join('')||(d.skills.some(k=>k.avg!=null)?'<li>Shows effort in class; strengths will grow by practising the next steps.</li>':'<li>Will be shown once rubric marks are entered.</li>')}</ul></div>
    <div><h3>4. Next steps</h3><ul>${d.next.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>Keep reading every day and keep up the good work.</li>'}</ul></div></div>
-  <h3>5. Teacher's comment</h3><div class="cm">${esc(rpComment(s,d))}</div>
-  <div class="key"><b>Key:</b> AE = Above Expectations (${Number(S.an.ae_pct)}%+) · ME = Meeting Expectations (${Number(S.an.me_pct)}%+) · ADEK bands (/20): ${bandLegendText()}</div>
+  ${iv?rpIVHtml(s):''}
+  <h3>${iv?6:5}. Teacher's comment</h3><div class="cm">${esc(rpComment(s,d))}</div>
+  <div class="key"><b>Key:</b> AE = Above Expectations (${Number(S.an.ae_pct)}%+) · ME = Meeting Expectations (${Number(S.an.me_pct)}%+) · Skills (/20): ${expRanges20().map(([e,lo,hi])=>`${EXPT[e]} ${lo}–${hi}`).join(' · ')}</div>
   <div class="sig"><div>English Teacher</div><div>English Coordinator</div><div>Parent / Guardian</div></div></div>`; }
 function rpPrint(list){ const w=window.open('','_blank'); if(!w){ toast('Allow pop-ups to print.'); return; }
   w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>English Progress Reports</title><style>
@@ -2024,9 +2047,31 @@ $('#rpTbl').addEventListener('click',e=>{ const v=e.target.closest('[data-rpv]')
   dialog(`Progress report · ${s.full_name}`,`<p><b>PA/TE:</b> ${d.pct??'–'}${d.pct!=null?'%':''} ${lvChip(d.pct)}</p>
     <p><b>Strengths</b></p><ul>${d.strengths.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>–</li>'}</ul><p><b>Next steps</b></p><ul>${d.next.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>–</li>'}</ul>
     <label class="field">Teacher's comment (edit if needed)<textarea id="rpC" rows="4" style="padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit">${esc(rpComment(s,d))}</textarea></label>
-    <p class="note">Edits are used for printing in this session.</p>`,
-    [{label:'Close',cls:'alt'},{label:'🖨 Print',run:()=>{ RP.comments[s.id]=$('#rpC').value.trim(); rpPrint([[s,i]]); }}]); });
+    ${rpIV(s)?'<p class="note">This student is in the English support programme – the report includes the support section.</p>':''}
+    <p class="note">${RP.comments[s.id]?'Saved comment.':'Auto-written from the marks – edit and Save to keep it.'}</p>`,
+    [{label:'Close',cls:'alt'},...(readOnly()?[]:[{label:'💾 Save comment',cls:'ghost',run:async()=>{ if(!await rpSaveComment(s,$('#rpC').value.trim())) return true; toast('Comment saved.'); renderReports(); }}]),
+     {label:'🖨 Print',run:async()=>{ const v=$('#rpC').value.trim(); if(v!==rpComment(s,d)&&!readOnly()) await rpSaveComment(s,v); RP.comments[s.id]=v; rpPrint([[s,i]]); }}]); });
+async function rpSaveComment(s,v){ const {error}=await sb.from('report_comments').upsert({student_id:s.id,year_id:S.year.id,term:RP.term,comment:v||null},{onConflict:'student_id,year_id,term'});
+  if(error){ toast('Not saved: '+error.message,5000); return false; } if(v) RP.comments[s.id]=v; else delete RP.comments[s.id]; return true; }
 $('#rpPrintAll').onclick=()=>{ if(!RP.students.length){ toast('No students in this class.'); return; } rpPrint(RP.students.map((s,i)=>[s,i])); };
+
+/* ---------- AUTOMATIC BACKUPS (private storage, monthly) ---------- */
+async function renderAutoBk(){ const t=$('#abList'); if(!t) return; t.innerHTML='<tr><td>Loading…</td></tr>';
+  const {data,error}=await sb.storage.from('backups').list('',{limit:200,sortBy:{column:'name',order:'desc'}});
+  if(error){ t.innerHTML=`<tr><td>Could not load the list: ${esc(error.message)}</td></tr>`; return; }
+  const L=(data||[]).filter(f=>f.name.endsWith('.xlsx'));
+  t.innerHTML=`<thead><tr><th>#</th><th class="nm">Backup file</th><th>Date</th><th>Size</th><th></th></tr></thead><tbody>${L.map((f,i)=>{ const d=(f.name.match(/\d{4}-\d{2}-\d{2}/)||[''])[0];
+    return `<tr><td>${i+1}</td><td class="nm">${esc(f.name)}</td><td>${d?new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):''}</td><td>${f.metadata?.size?Math.max(1,Math.round(f.metadata.size/1024))+' KB':''}</td>
+    <td><button class="btn alt" data-abdl="${esc(f.name)}" style="min-height:32px;padding:4px 10px">⬇ Download</button></td></tr>`; }).join('')||'<tr><td colspan="5">No automatic backups yet – the first one is saved on the 1st of next month, or press “Save a copy now”.</td></tr>'}</tbody>`; }
+$('#abList').addEventListener('click',async e=>{ const b=e.target.closest('[data-abdl]'); if(!b) return;
+  const {data,error}=await sb.storage.from('backups').download(b.dataset.abdl); if(error){ toast('Download failed: '+error.message,5000); return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(data); a.download=b.dataset.abdl; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); });
+$('#abNow').onclick=async()=>{ $('#abNow').disabled=true; $('#abState').textContent='Saving… (about 10 seconds)';
+  try{ const {data:{session}}=await sb.auth.getSession();
+    const r=await fetch(`${SUPABASE_URL}/functions/v1/auto-backup`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:`Bearer ${session?.access_token}`},body:'{}'});
+    let j={}; try{ j=await r.json(); }catch(_){} if(!r.ok||j.error) throw new Error(j.error||`Server error (${r.status})`);
+    $('#abState').textContent='✓ Saved '+j.path; renderAutoBk(); }
+  catch(err){ $('#abState').textContent=''; toast('Backup not saved: '+err.message,5000); } finally{ $('#abNow').disabled=false; } };
 
 /* ---------- FULL BACKUP ---------- */
 $('#bkBtn').onclick=async()=>{ const y=S.year.id; $('#bkState').textContent='Collecting data…';
@@ -2049,9 +2094,9 @@ $('#bkBtn').onclick=async()=>{ const y=S.year.id; $('#bkState').textContent='Col
    {name:'Divisions',title:'Divisions & English teachers',head:['Grade','Section','English Teacher'],widths:[8,9,30],left:[2],rows:S.classes.map(c=>[c.grade,c.section,c.teacher_name||''])},
    {name:'PA-TE Marks',title:'PA / TE marks',head:['Class','SL No','Student Name',...S.comps.map(c=>c.code)],widths:[7,7,30,...S.comps.map(()=>9)],left:[2],freezeCols:3,
     rows:L.map(s=>[cl(s.id),s.sl??'',s.full_name,...S.comps.map(c=>M[s.id]?.[c.id]??'')])},
-   {name:'Skill Scores',title:'Skill rubric scores (criteria out of 5)',head:['Class','Student Name','Skill','Task','C1','C2','C3','C4','Total /20','Band'],widths:[7,28,14,6,6,6,6,6,9,12],left:[1],
-    rows:sc.filter(r=>stu[r.student_id]).map(r=>[cl(r.student_id),nm(r.student_id),S.skills.find(k=>k.code===r.skill_code)?.name||r.skill_code,r.task_no,r.c1??'',r.c2??'',r.c3??'',r.c4??'',r.total??'',gvisBand(r.total)]),
-    fill:(i,c,v)=>c===9&&v?XC[v]:null},
+   {name:'Skill Scores',title:'Skill rubric scores (criteria out of 5)',head:['Class','Student Name','Skill','Task','C1','C2','C3','C4','Total /20','Expectation'],widths:[7,28,14,6,6,6,6,6,9,24],left:[1],
+    rows:sc.filter(r=>stu[r.student_id]).map(r=>[cl(r.student_id),nm(r.student_id),S.skills.find(k=>k.code===r.skill_code)?.name||r.skill_code,r.task_no,r.c1??'',r.c2??'',r.c3??'',r.c4??'',r.total??'',r.total!=null?EXPT[expOf(r.total)]:'']),
+    fill:(i,c,v)=>{ if(c!==9||!v) return null; const e=Object.keys(EXPT).find(k=>EXPT[k]===v); return e?EXPC[e].slice(1):null; }},
    {name:'Intervention Plans',title:'Intervention plans',head:['Class','Student Name','Enrolled','Tier','Status','Entry date','Entry reason','SMART target','Strategies','Review date','Exit date','Parent notes','Teacher notes'],widths:[7,26,9,6,11,11,22,40,50,11,11,30,30],wrap:[6,7,8,11,12],left:[1],
     rows:ip.filter(p=>stu[p.student_id]).map(p=>[cl(p.student_id),nm(p.student_id),p.in_program?'Yes':'',p.tier?`Tier ${p.tier}`:'',p.status,p.entry_date||'',p.entry_reason||'',p.target||'',p.strategies||'',p.review_date||'',p.exit_date||'',p.parent_notes||'',p.notes||''])},
    {name:'Intervention Monthly',title:'Intervention monthly entries',head:['Class','Student Name','Month','Listening','Speaking','Reading','Writing','Vocabulary','Sessions','Observation'],widths:[7,26,8,10,10,10,10,11,9,40],wrap:[9],left:[1],
@@ -2089,7 +2134,7 @@ function renderYearMgr(){ const cur=S.years.find(y=>y.is_current)||S.year;
     setTimeout(()=>{ const b=$('#nyBk'); if(b) b.onclick=()=>$('#bkBtn').click(); },50); };
 }
 
-function renderSettings(){ renderYearMgr();
+function renderSettings(){ renderYearMgr(); renderAutoBk();
   $('#setComp').innerHTML=`<thead><tr><th>Code</th><th class="nm">Name</th><th>Max marks<br><small>Grades 3–5</small></th><th>Max marks<br><small>Grades 6–12</small></th><th></th></tr></thead><tbody>${S.comps.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td class="nm"><input style="width:240px;text-align:left" data-cl="${c.id}" value="${esc(c.label)}"></td><td><input data-cm5="${c.id}" value="${Number(c.max_marks_g3_5??c.max_marks)}" inputmode="decimal"></td><td><input data-cm="${c.id}" value="${Number(c.max_marks)}" inputmode="decimal"></td><td><button class="btn ghost" data-csave="${c.id}">Save</button></td></tr>`).join('')}</tbody>`;
   $('#setBands').innerHTML=`<thead><tr><th class="nm">Band</th><th>Minimum %</th><th></th></tr></thead><tbody>${S.bands.map(b=>`<tr><td class="nm"><span class="chip a-${b.band.replace(/\s/g,'')}">${esc(b.band)}</span></td><td><input data-bm="${b.id}" value="${Number(b.min_pct)}"></td><td><button class="btn ghost" data-bsave="${b.id}">Save</button></td></tr>`).join('')}</tbody>`;
   $('#setAn').innerHTML=`<div class="row"><label class="field">ME threshold (%)<input id="anMe" value="${Number(S.an.me_pct)}"></label><label class="field">AE threshold (%)<input id="anAe" value="${Number(S.an.ae_pct)}"></label></div>
