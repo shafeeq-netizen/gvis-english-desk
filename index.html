@@ -114,6 +114,11 @@ tr.rowbad td{background:#FFF5F5}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
 @media (min-width:701px){nav{flex-wrap:wrap}}
 @media (max-width:700px){header{gap:8px;padding:8px 10px} header img{height:32px} header .t1{font-size:14px} header .t2,header .who span{display:none} main{padding:12px} .field select,.field input{min-width:120px}}
+  .seg{display:inline-flex;border:1px solid var(--line,#d5dbe5);border-radius:8px;overflow:hidden}
+  .tg{min-height:32px;min-width:38px;padding:3px 10px;border:0;background:#F3F5F9;color:#6b7686;cursor:pointer;font:inherit;font-weight:700}
+  .seg .tg+.tg{border-left:1px solid var(--line,#d5dbe5)} .tg.wide{border:1px solid var(--line,#d5dbe5);border-radius:8px;min-width:64px}
+  .tg:hover:not(:disabled){filter:brightness(.95)} .tg:disabled{cursor:default;opacity:.85}
+  .tg.on.m{background:#D3E4F5;color:#1F3A5F} .tg.on.f{background:#F9D9E7;color:#8A1F4F} .tg.on.s{background:#FCE9B8;color:#7A5200;border-color:#E8C46A} .tg.on.g{background:#CDEBD2;color:#1E6B34;border-color:#8CCB98}
 </style>
 </head>
 <body>
@@ -1792,7 +1797,9 @@ function drawStudents(){ const list=stList(); const ro=readOnly()?'disabled':'';
   const dupe=new Set(); const seen={}; ST.rows.filter(r=>r.status==='active').forEach(r=>{ const k=r.cls.id+'|'+r.full_name.toLowerCase(); if(seen[k]) { dupe.add(k); } seen[k]=1; });
   $('#stTbl').innerHTML=`<thead><tr><th><input type="checkbox" id="stAll" style="width:18px;height:18px" aria-label="Tick all"></th><th>SL No</th><th class="nm">Student</th><th>Class</th><th>Gender</th><th>SEND</th><th>G&amp;T</th><th>Status</th><th>Move section</th><th></th></tr></thead><tbody>${
     list.map(r=>`<tr class="${r.status!=='active'?'rowbad':''}"><td><input type="checkbox" data-stp="${r.id}" ${ST.picked.has(String(r.id))?'checked':''} style="width:18px;height:18px" aria-label="Tick ${esc(r.full_name)}"></td><td>${r.sl??''}</td>
-    <td class="nm">${esc(r.full_name)}${dupe.has(r.cls.id+'|'+r.full_name.toLowerCase())?' <span class="chip b-Emerging" title="Same name twice in this division">duplicate?</span>':''}</td><td>${classLabel(r.cls)}${r.cls.teacher_name?`<br><small style="color:var(--muted)">${esc(r.cls.teacher_name)}</small>`:''}</td><td>${r.gender||''}</td><td>${r.send?'Yes':''}</td><td>${r.gt?'Yes':''}</td><td><span class="pill">${r.status}</span></td>
+    <td class="nm">${esc(r.full_name)}${dupe.has(r.cls.id+'|'+r.full_name.toLowerCase())?' <span class="chip b-Emerging" title="Same name twice in this division">duplicate?</span>':''}</td><td>${classLabel(r.cls)}${r.cls.teacher_name?`<br><small style="color:var(--muted)">${esc(r.cls.teacher_name)}</small>`:''}</td><td><span class="seg"><button class="tg ${r.gender==='M'?'on m':''}" data-tg="gender" data-v="M" data-sid="${r.id}" ${ro} title="Male">M</button><button class="tg ${r.gender==='F'?'on f':''}" data-tg="gender" data-v="F" data-sid="${r.id}" ${ro} title="Female">F</button></span></td>
+    <td><button class="tg wide ${r.send?'on s':''}" data-tg="send" data-sid="${r.id}" ${ro} title="Tap to change">${r.send?'✓ Yes':'No'}</button></td>
+    <td><button class="tg wide ${r.gt?'on g':''}" data-tg="gt" data-sid="${r.id}" ${ro} title="Tap to change">${r.gt?'★ Yes':'No'}</button></td><td><span class="pill">${r.status}</span></td>
     <td><select data-mv="${r.id}" aria-label="Move ${esc(r.full_name)}" ${ro}>${S.classes.filter(c=>c.grade===r.cls.grade).map(c=>`<option value="${c.id}" ${c.id===r.cls.id?'selected':''}>${c.grade}${c.section}</option>`).join('')}</select></td>
     <td style="white-space:nowrap"><button class="btn ghost" data-sted="${r.id}" style="min-height:30px;padding:3px 10px" ${ro}>✏ Edit</button> <button class="btn ghost" data-stdel="${r.id}" style="min-height:30px;padding:3px 10px;color:var(--bad)" ${ro}>🗑</button></td></tr>`).join('')||'<tr><td colspan="10">No students for this selection.</td></tr>'}</tbody>`;
   stPickedUi(list); stMoveOpts(); }
@@ -1804,12 +1811,20 @@ $('#stTbl').addEventListener('click',e=>{ const t=e.target;
   if(t.id==='stAll'){ stList().forEach(r=>t.checked?ST.picked.add(String(r.id)):ST.picked.delete(String(r.id))); document.querySelectorAll('[data-stp]').forEach(x=>x.checked=t.checked); stPickedUi(); return; }
   if(t.dataset?.stp){ t.checked?ST.picked.add(t.dataset.stp):ST.picked.delete(t.dataset.stp); stPickedUi(); return; }
   const b=t.closest('button'); if(!b) return;
+  if(b.dataset.tg) return stToggle(b);
   if(b.dataset.sted) return stEdit(ST.rows.find(r=>r.id==b.dataset.sted));
   if(b.dataset.stdel) return stDelete([ST.rows.find(r=>r.id==b.dataset.stdel)]); });
 $('#stTbl').addEventListener('change',async e=>{ const sel=e.target.closest('select[data-mv]'); if(!sel) return;
   const r=ST.rows.find(x=>x.id==sel.dataset.mv); const to=S.classes.find(c=>c.id==sel.value);
   if(!confirm(`Move ${r.full_name} from ${classLabel(r.cls)} to ${classLabel(to)}?\nAll marks move with the student.`)){ sel.value=r.cls.id; return; }
   const x=await rpc('move_student',{p_student:r.id,p_year:S.year.id,p_to_class:to.id}); if(x.err){ sel.value=r.cls.id; return; } toast(`${r.full_name} moved to ${classLabel(to)}.`); renderStudents(); });
+async function stToggle(b){ const r=ST.rows.find(x=>x.id==b.dataset.sid); if(!r||b.disabled) return;
+  const f=b.dataset.tg, nv=f==='gender'?b.dataset.v:!r[f]; if(f==='gender'&&r.gender===nv) return;
+  const row=b.closest('tr'); row.querySelectorAll('.tg').forEach(x=>x.disabled=true);
+  const n={...r,[f]:nv};
+  const a=await rpc('update_student',{p_student:r.id,p_year:S.year.id,p_name:r.full_name,p_gender:n.gender||null,p_send:!!n.send,p_gt:!!n.gt,p_sl:r.sl??null,p_status:r.status});
+  if(!a.err){ r[f]=nv; toast(`${r.full_name}: ${f==='gender'?'Gender '+nv:(f==='send'?'SEND':'G&T')+' '+(nv?'Yes':'No')} – saved`,1800); }
+  drawStudents(); }
 function stForm(r){ const cls=S.classes.filter(c=>!r||c.grade===r.cls.grade); const g=$('#stGrade').value, s=$('#stSec').value; const def=r?r.cls.id:(S.classes.find(c=>c.grade==g&&c.section===s)||S.classes.find(c=>c.grade==g))?.id;
   const opt=(v,cur)=>`<option ${v===cur?'selected':''}>${v}</option>`;
   return `<div class="row"><label class="field" style="flex:1">Student name<input id="sfN" value="${esc(r?.full_name||'')}" style="min-width:280px"></label><label class="field">SL No<input id="sfSl" inputmode="numeric" value="${esc(r?.sl??'')}" style="min-width:80px"></label></div>
