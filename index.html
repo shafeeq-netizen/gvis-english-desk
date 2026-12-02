@@ -2315,7 +2315,7 @@ function exEntry(){ const g=$('#exGrade').value, sc=$('#exSec').value, rd=$('#ex
   $('#exBody').innerHTML=`<div class="card"><h2>Enter external results · ${classLabel(c)} · ${rd==='B'?'Start of year':'End of year'}</h2>
     <div class="sub">Type the score as reported by the test (SAS for GL PTE / CAT4, % for others). It saves automatically. Leave blank if the student did not take the test.</div>
     <div class="tools" style="margin-bottom:8px"><button class="btn ghost" id="exTpl">⬇ Excel template</button><label class="btn ghost" style="display:inline-flex;align-items:center">⬆ Import Excel<input type="file" id="exImp" accept=".xlsx,.xls,.csv" hidden></label></div>
-    <div class="tblwrap"><table id="exTbl"><thead><tr><th>SL</th><th class="nm">Student</th><th>PA/TE %</th>${T.map(t=>`<th title="${esc(t.name)} · ${esc(t.scale)}">${esc(t.code)}<br><small>${esc(t.scale.replace('Standard Age Score','SAS'))}</small></th>`).join('')}</tr></thead><tbody>${
+    <div class="tblwrap"><table id="exTbl"><thead><tr><th>SL</th><th class="nm">Student</th><th>PA/TE %</th>${T.map(t=>`<th title="${esc(t.name)} · ${esc(t.scale)}">${esc(t.code)}<br><small>${esc(t.scale.replace('Standard Age Score (SAS)','SAS'))}</small></th>`).join('')}</tr></thead><tbody>${
       L.map(s=>`<tr data-s="${s.id}"><td>${s.sl??''}</td><td class="nm">${esc(s.full_name)}</td><td>${pctChip(s.overall)}</td>${T.map(t=>{ const v=EX.res[`${s.id}_${t.code}_${rd}`];
         return `<td><input data-t="${t.code}" inputmode="decimal" value="${v??''}" class="${v!=null?'saved':''}" style="width:70px;background:${v!=null?{ae:'#CDEBD2',me:'#D3E4F5',be:'#F8D4D0'}[exLvl(t,v)]:''}" ${ro}></td>`; }).join('')}</tr>`).join('')||'<tr><td colspan="9">No students.</td></tr>'}</tbody></table></div></div>`;
   gridKeys($('#exTbl'));
@@ -2326,7 +2326,7 @@ function exEntry(){ const g=$('#exGrade').value, sc=$('#exSec').value, rd=$('#ex
     if(error){ i.classList.add('bad'); toast('Not saved: '+error.message); return; }
     EX.res[k]=n; i.classList.remove('bad'); i.classList.add('saved'); i.style.background={ae:'#CDEBD2',me:'#D3E4F5',be:'#F8D4D0'}[exLvl(t,n)]; $('#exState').textContent='✓ All changes saved'; });
   $('#exTpl').onclick=()=>xbook(`GVIS_External_G${c.grade}${c.section}_${rd==='B'?'Start':'End'}_TEMPLATE.xlsx`,[{name:'External',title:`External results · Grade ${c.grade}${c.section} · ${rd==='B'?'Start of year':'End of year'} · ${S.year.label}`,
-    head:['SL No','Student Name',...T.map(t=>`${t.code} (${t.scale.replace('Standard Age Score','SAS')})`)],rows:L.map(s=>[s.sl??'',s.full_name,...T.map(t=>EX.res[`${s.id}_${t.code}_${rd}`]??'')]),
+    head:['SL No','Student Name',...T.map(t=>`${t.code} (${t.scale.replace('Standard Age Score (SAS)','SAS')})`)],rows:L.map(s=>[s.sl??'',s.full_name,...T.map(t=>EX.res[`${s.id}_${t.code}_${rd}`]??'')]),
     widths:[7,30,...T.map(()=>14)],input:T.map((_,k)=>k+2),note:'Type each score as reported by the test. Keep SL No and names as they are, then use “Import Excel”. Leave blank if not taken.'}]);
   $('#exImp').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; const all0=await readSheet(f); const bad=fileCheck(all0,f.name,c); if(bad) return blockImport(bad);
     const rows=all0.slice(findHeader(all0)); const head=rows[0].map(x=>String(x).trim().toUpperCase()); const col=T.map(t=>head.findIndex(h=>h.startsWith(t.code+' ')||h===t.code));
