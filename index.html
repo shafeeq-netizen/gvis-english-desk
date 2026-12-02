@@ -114,6 +114,13 @@ tr.rowbad td{background:#FFF5F5}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
 @media (min-width:701px){nav{flex-wrap:wrap}}
 @media (max-width:700px){header{gap:8px;padding:8px 10px} header img{height:32px} header .t1{font-size:14px} header .t2,header .who span{display:none} main{padding:12px} .field select,.field input{min-width:120px}}
+  .ao{list-style:none;margin:0;padding:0;max-height:52vh;overflow:auto;border:1px solid var(--line,#d5dbe5);border-radius:8px}
+  .ao li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #eef1f5;background:#fff;cursor:grab}
+  .ao li:nth-child(even){background:#F7F9FC} .ao-n{width:28px;text-align:right;font-weight:700;color:#1F3A5F} .ao-h{color:#9aa5b4} .ao-nm{flex:1}
+  .ao-was{font-size:11px;color:#B7791F} .ao button{border:1px solid #d5dbe5;background:#fff;border-radius:6px;min-width:30px;min-height:28px;cursor:pointer}
+  .gt-sug td{background:#FFFBEB} .gt-h{font-size:14px;color:#1F3A5F;margin:12px 0 6px} .gt-h small{font-weight:400;color:var(--muted)}
+  .gt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 12px} .gt-cb{display:flex;gap:6px;align-items:flex-start;font-size:13px;padding:2px 0}
+  .gt-cb input{width:16px;height:16px;min-width:0;flex:0 0 16px;margin-top:2px} .gt-grp{margin:4px 0 6px} .gt-grp>b{font-size:12.5px;color:#2C5282}
   .seg{display:inline-flex;border:1px solid var(--line,#d5dbe5);border-radius:8px;overflow:hidden}
   .tg{min-height:32px;min-width:38px;padding:3px 10px;border:0;background:#F3F5F9;color:#6b7686;cursor:pointer;font:inherit;font-weight:700}
   .seg .tg+.tg{border-left:1px solid var(--line,#d5dbe5)} .tg.wide{border:1px solid var(--line,#d5dbe5);border-radius:8px;min-width:64px}
@@ -187,7 +194,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
     <button data-v="marks">Attainment · PA/TE</button>
     <button data-v="lsrw">Skills · LSRW</button>
     <button data-v="analytics">Progress &amp; SEF</button>
+    <button data-v="ext">External Benchmarks</button>
     <button data-v="interv">Support &amp; Intervention</button>
+    <button data-v="gt">Gifted &amp; Talented</button>
     <button data-v="reports">Student Reports</button>
     <button data-v="students" data-coord>Student Records</button>
     <button data-v="staff" data-coord>Staff &amp; Divisions</button>
@@ -225,6 +234,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
           <label class="field">Class<select id="mkClass"></select></label>
           <span class="save-state" id="mkState"></span>
           <div class="tools">
+            <button class="btn ghost" id="mkOrder" title="Change the order of names – marks move with each student">↕ Arrange order</button>
             <button class="btn ghost" id="mkTpl">⬇ Excel template</button>
             <label class="btn ghost" style="display:inline-flex;align-items:center">⬆ Import Excel<input type="file" id="mkImp" accept=".xlsx,.xls,.csv" hidden></label>
             <button class="btn alt" id="mkExp">⬇ Export</button>
@@ -290,6 +300,22 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
       <div class="card"><h2>Key observations</h2><div class="sub">Written automatically from the data for the selected filters, as a starting point for your self-evaluation (SEF).</div><ul id="anObs" style="margin:0;padding-left:20px;line-height:1.7"></ul></div>
     </section>
 
+    <!-- EXTERNAL BENCHMARKS -->
+    <section id="v-ext" class="hidden">
+      <div class="card">
+        <h2><span class="ps">PS1 · Attainment · PS3 · Assessment</span>External Benchmarks · Internal vs External</h2>
+        <div class="sub">ADEK compares the school's own marks with external tests (GL PTE, CAT4, IBT, ASSET). A big gap means internal marking may be too generous or too strict. Enter external results, then see the comparison.</div>
+        <div class="task-tabs" id="exTabs"></div>
+        <div class="row" style="margin-top:12px">
+          <label class="field">Grade<select id="exGrade"></select></label>
+          <label class="field">Section<select id="exSec"></select></label>
+          <label class="field">Round<select id="exRound"><option value="B">Start of year</option><option value="E">End of year</option></select></label>
+          <span class="save-state" id="exState"></span>
+        </div>
+      </div>
+      <div id="exBody"></div>
+    </section>
+
     <!-- INTERVENTION -->
     <section id="v-interv" class="hidden">
       <div class="card">
@@ -305,6 +331,24 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
       </div>
       <div id="ivBody"></div>
       <datalist id="ivObsList"></datalist>
+    </section>
+
+    <!-- GIFTED & TALENTED -->
+    <section id="v-gt" class="hidden">
+      <div class="card">
+        <h2><span class="ps">PS5 · Care, guidance &amp; support</span>Gifted &amp; Talented · English</h2>
+        <div class="sub">See every student's holistic performance on one line – PA/TE, LSRW, Oral Reading, Vocabulary and Spell Bee. Students who are <b>Above expectations in 2 or more areas</b> are suggested ⭐. The teacher decides: tap ★ to add a student to the G&amp;T register, then choose the talent area and enrichment plan.</div>
+        <div class="row">
+          <label class="field">Grade<select id="gtGrade"></select></label>
+          <label class="field">Section<select id="gtSec"></select></label>
+          <label class="field">Show<select id="gtShow"><option value="all">All students</option><option value="sug">Suggested ⭐ only</option><option value="gt">G&amp;T register only</option></select></label>
+          <label class="field" style="flex:1">Search<input id="gtSearch" placeholder="Student name"></label>
+          <div class="tools"><button class="btn alt" id="gtXls">⬇ G&amp;T register (Excel)</button></div>
+        </div>
+      </div>
+      <div class="stat" id="gtKpi" style="margin-bottom:16px"></div>
+      <div class="card"><div class="tblwrap"><table id="gtTbl"></table></div>
+        <p class="note" id="gtKey"></p></div>
     </section>
 
     <!-- STUDENTS -->
@@ -339,6 +383,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
           <label class="field">Section<select id="stSec"></select></label>
           <label class="field">Status<select id="stStatus"><option value="active">Active</option><option value="left">Left</option><option value="">All</option></select></label>
           <label class="field" style="flex:1">Search<input id="stSearch" placeholder="Student name"></label>
+          <button class="btn ghost" id="stOrder" title="Choose a grade and section first">↕ Arrange order</button>
           <button class="btn" id="stAdd">＋ Add student</button>
         </div>
         <div class="row" style="margin-top:12px">
@@ -517,7 +562,7 @@ $('#nav').onclick=e=>{ const b=e.target.closest('button'); if(b) go(b.dataset.v)
 function go(v){ if(!isCoord() && ['students','staff','settings'].includes(v)) v='dash'; S.view=v;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   document.querySelectorAll('main > section').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+v));
-  ({dash:renderDash, marks:renderMarks, lsrw:renderSkills, analytics:renderAnalytics, interv:renderInterv, reports:renderReports, students:renderStudents, staff:renderStaff, settings:renderSettings})[v](); }
+  ({dash:renderDash, marks:renderMarks, lsrw:renderSkills, analytics:renderAnalytics, ext:renderExt, gt:renderGT, interv:renderInterv, reports:renderReports, students:renderStudents, staff:renderStaff, settings:renderSettings})[v](); }
 
 /* ---------- data helpers ---------- */
 async function roster(classId){
@@ -528,8 +573,18 @@ async function roster(classId){
 const readOnly = () => S.year?.is_archived;
 const mx = (c,grade) => Number(grade>=3&&grade<=5 ? (c.max_marks_g3_5??c.max_marks) : c.max_marks);
 const slOf = (s,i) => s.sl ?? (i+1);
-function matchRow(list,r){ const sl=parseInt(r[0]); const nm=String(r[1]??'').trim().toLowerCase().replace(/\s+/g,' ');
-  return (nm&&list.find(s=>s.full_name.toLowerCase().replace(/\s+/g,' ')===nm)) || (!isNaN(sl)&&list.find(s=>s.sl===sl)) || null; }
+/* A row matches only by NAME in the selected class. SL No is used only when the name cell is empty – so a 3B file can never put marks on 3A students. */
+const normNm=v=>String(v??'').trim().toLowerCase().replace(/[.\s]+/g,' ').trim();
+function matchRow(list,r){ const sl=parseInt(r[0]); const nm=normNm(r[1]);
+  if(nm) return list.find(s=>normNm(s.full_name)===nm) || null;
+  return (!isNaN(sl)&&list.find(s=>s.sl===sl)) || null; }
+/* Reads the class written on the file (title “Grade 3A”, or file name “…_G3A_…”). Returns an error message when it is a different class or skill. */
+function fileCheck(all0,fname,c,skName){ const top=all0.slice(0,Math.max(1,findHeader(all0))).flat().map(x=>String(x??'')).join(' ');
+  const m=top.match(/Grade\s*(\d{1,2})\s*[-–]?\s*([A-Z])\b/i) || String(fname||'').match(/_G(\d{1,2})([A-Z])[_.]/i);
+  if(m){ const g=+m[1], sec=m[2].toUpperCase(); if(g!==c.grade||sec!==String(c.section).toUpperCase()) return `This file is for <b>Grade ${g}${sec}</b>, but you selected <b>${classLabel(c)}</b>. Nothing was imported.<br>Select ${g}${sec} first, or use the ${classLabel(c)} template.`; }
+  if(skName){ const k=top.match(/English\s+(.+?)\s+Skill/i); if(k&&k[1].trim().toLowerCase()!==skName.toLowerCase()) return `This file is for <b>${esc(k[1])}</b>, but you selected <b>${esc(skName)}</b>. Nothing was imported.`; }
+  return ''; }
+function blockImport(msg){ dialog('Wrong file',`<p class="err">⛔ ${msg}</p>`,[{label:'OK'}]); }
 async function fetchAll(build){ let out=[], i=0; for(;;){ const {data,error}=await build().range(i,i+999); if(error){ toast(error.message); break; } out=out.concat(data||[]); if(!data||data.length<1000) break; i+=1000; } return out; }
 
 /* ---------- STYLED EXCEL (ExcelJS) ---------- */
@@ -735,11 +790,11 @@ $('#mkTpl').onclick=$('#mkExp').onclick=async function(){ const c=curClass('#mkC
     note:'Status rules: '+S.an.status_rules.map(r=>`${r.status}: ${r.basis} ≥ ${Number(r.min)}%`).join(' · ')}); }
   await xbook(`GVIS_Marks_G${c.grade}${c.section}_${S.year.label}${full?'':'_TEMPLATE'}.xlsx`,sheets); };
 $('#mkImp').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; const c=curClass('#mkClass'); if(!c) return;
-  const all0=await readSheet(f); const rows=all0.slice(findHeader(all0)); const head=rows[0].map(String);
+  const all0=await readSheet(f); const bad=fileCheck(all0,f.name,c); if(bad) return blockImport(bad); const rows=all0.slice(findHeader(all0)); const head=rows[0].map(String);
   const colOf=S.comps.map(x=>head.findIndex(h=>h.trim().toUpperCase().startsWith(x.code)));
   const ups=[], probs=[];
   rows.slice(1).forEach((r,ix)=>{ if(String(r[1]??'').trim()===''||r.slice(2).every(x=>String(x??'').trim()==='')&&isNaN(parseInt(r[0]))) return; const s=matchRow(MK.students,r);
-    if(!s){ probs.push(`Row ${ix+2}: “${esc(r[1])}” (SL ${esc(r[0])}) is not in ${classLabel(c)}`); return; }
+    if(!s){ probs.push(`Row ${ix+2}: “${esc(r[1])}” (SL ${esc(r[0])}) is not in ${classLabel(c)} – check the spelling (name must match the class list)`); return; }
     S.comps.forEach((x,k)=>{ if(colOf[k]<0) return; const v=r[colOf[k]]; if(String(v).trim()==='') return;
       const p=parseMark(v,mx(x,c.grade)); if(p.bad){ probs.push(`Row ${ix+2} ${esc(s.full_name)} ${x.code}: “${esc(v)}” is not 0–${mx(x,c.grade)} or AB`); return; }
       ups.push({student_id:s.id,component_id:x.id,score:p.score,absent:p.absent}); }); });
@@ -823,11 +878,11 @@ async function skExcel(full){ const c=curClass('#skClass'); const sk=S.skills.fi
 $('#skTpl').onclick=()=>skExcel(false); $('#skExp').onclick=()=>skExcel(true);
 $('#skImp').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
   const c=curClass('#skClass'); const sk=S.skills.find(s=>s.code===$('#skSkill').value); if(!c||!sk) return;
-  const all0=await readSheet(f); const rows=all0.slice(findHeader(all0)); const head=rows[0].map(x=>String(x).trim().toUpperCase());
+  const all0=await readSheet(f); const bad=fileCheck(all0,f.name,c,sk.name); if(bad) return blockImport(bad); const rows=all0.slice(findHeader(all0)); const head=rows[0].map(x=>String(x).trim().toUpperCase());
   const col={}; [1,2,3,4].forEach(t=>sk.criteria.forEach((cr,k)=>{ col[t+'_'+(k+1)]=head.findIndex(h=>h.startsWith(`T${t} ${cr.toUpperCase()}`)); }));
   const ups=[], probs=[];
   rows.slice(1).forEach((r,ix)=>{ if(String(r[1]??'').trim()===''||r.slice(2).every(x=>String(x??'').trim()==='')&&isNaN(parseInt(r[0]))) return; const s=matchRow(SK.students,r);
-    if(!s){ probs.push(`Row ${ix+2}: “${esc(r[1])}” (SL ${esc(r[0])}) is not in ${classLabel(c)}`); return; }
+    if(!s){ probs.push(`Row ${ix+2}: “${esc(r[1])}” (SL ${esc(r[0])}) is not in ${classLabel(c)} – check the spelling (name must match the class list)`); return; }
     [1,2,3,4].forEach(t=>{ const v=[1,2,3,4].map(k=>{ const ci=col[t+'_'+k]; return ci<0?'':String(r[ci]).trim(); });
       if(v.every(x=>x==='')) return;
       if(v.some(x=>x!==''&&!/^[0-5]$/.test(x))){ probs.push(`Row ${ix+2} ${esc(s.full_name)} Task ${t}: marks must be 0–5`); return; }
@@ -1822,9 +1877,38 @@ async function stToggle(b){ const r=ST.rows.find(x=>x.id==b.dataset.sid); if(!r|
   const f=b.dataset.tg, nv=f==='gender'?b.dataset.v:!r[f]; if(f==='gender'&&r.gender===nv) return;
   const row=b.closest('tr'); row.querySelectorAll('.tg').forEach(x=>x.disabled=true);
   const n={...r,[f]:nv};
-  const a=await rpc('update_student',{p_student:r.id,p_year:S.year.id,p_name:r.full_name,p_gender:n.gender||null,p_send:!!n.send,p_gt:!!n.gt,p_sl:r.sl??null,p_status:r.status});
+  const a=await rpc('set_student_flags',{p_student:r.id,p_year:S.year.id,p_gender:n.gender||null,p_send:!!n.send,p_gt:!!n.gt});
   if(!a.err){ r[f]=nv; toast(`${r.full_name}: ${f==='gender'?'Gender '+nv:(f==='send'?'SEND':'G&T')+' '+(nv?'Yes':'No')} – saved`,1800); }
   drawStudents(); }
+/* ---------- ARRANGE ORDER (SL No follows the teacher's list; marks stay with each student) ---------- */
+function arrangeOrder(c,list,after){ if(!c||!list.length){ toast('Choose one division with students first.'); return; }
+  if(readOnly()){ toast('This year is archived.'); return; }
+  let L=list.slice();
+  const draw=()=>{ $('#aoList').innerHTML=L.map((s,i)=>`<li draggable="true" data-i="${i}"><span class="ao-n">${i+1}</span><span class="ao-h" title="Drag">⠿</span><span class="ao-nm">${esc(s.full_name)}</span>
+      <span class="ao-was">${s.sl!=null&&s.sl!==i+1?'was '+s.sl:''}</span><button data-up="${i}" ${i?'':'disabled'} aria-label="Up">▲</button><button data-dn="${i}" ${i<L.length-1?'':'disabled'} aria-label="Down">▼</button></li>`).join(''); };
+  dialog(`Arrange order · ${classLabel(c)}`,`<p class="note">Drag names, or use ▲ ▼. SL No becomes 1, 2, 3… in this order. <b>Marks, LSRW scores and reports move with each student</b> – nothing is lost.</p>
+    <div class="tools" style="margin:6px 0 8px;gap:6px;display:flex;flex-wrap:wrap"><button class="btn alt" id="aoAZ">A → Z</button><button class="btn alt" id="aoGen">Boys first</button><button class="btn alt" id="aoGenF">Girls first</button>
+    <label class="btn alt" style="display:inline-flex;align-items:center">⬆ Use teacher's Excel list<input type="file" id="aoImp" accept=".xlsx,.xls,.csv" hidden></label></div>
+    <ol id="aoList" class="ao"></ol><div id="aoMsg"></div>`,
+    [{label:'Cancel',cls:'alt'},{label:'💾 Save order',run:async()=>{ const x=await rpc('set_class_order',{p_class:c.id,p_year:S.year.id,p_ids:L.map(s=>s.id)}); if(x.err) return true; toast(`New order saved for ${classLabel(c)}. Marks unchanged.`); after&&after(); }}]);
+  draw();
+  const ol=$('#aoList'); let from=null;
+  ol.addEventListener('dragstart',e=>{ from=+e.target.closest('li').dataset.i; e.dataTransfer.effectAllowed='move'; });
+  ol.addEventListener('dragover',e=>{ e.preventDefault(); });
+  ol.addEventListener('drop',e=>{ e.preventDefault(); const li=e.target.closest('li'); if(!li||from==null) return; const to=+li.dataset.i; const [m]=L.splice(from,1); L.splice(to,0,m); from=null; draw(); });
+  ol.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const i=+(b.dataset.up??b.dataset.dn); const j=b.dataset.up!=null?i-1:i+1; [L[i],L[j]]=[L[j],L[i]]; draw(); });
+  $('#aoAZ').onclick=()=>{ L.sort((a,b)=>a.full_name.localeCompare(b.full_name)); draw(); };
+  $('#aoGen').onclick=()=>{ L.sort((a,b)=>(a.gender==='M'?0:1)-(b.gender==='M'?0:1)||a.full_name.localeCompare(b.full_name)); draw(); };
+  $('#aoGenF').onclick=()=>{ L.sort((a,b)=>(a.gender==='F'?0:1)-(b.gender==='F'?0:1)||a.full_name.localeCompare(b.full_name)); draw(); };
+  $('#aoImp').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; const all0=await readSheet(f);
+    const bad=fileCheck(all0,f.name,c); if(bad){ $('#aoMsg').innerHTML=`<p class="err">⛔ ${bad}</p>`; return; }
+    const names=[]; all0.forEach(r=>(r||[]).forEach(v=>{ const t=normNm(v); if(t&&isNaN(+t)) names.push(t); }));
+    const used=new Set(), out=[]; names.forEach(n=>{ const s=L.find(x=>normNm(x.full_name)===n&&!used.has(x.id)); if(s){ used.add(s.id); out.push(s); } });
+    const rest=L.filter(s=>!used.has(s.id)); L=[...out,...rest]; draw();
+    $('#aoMsg').innerHTML=`<p class="note">✓ ${out.length} names put in the teacher's order.${rest.length?` <b>${rest.length}</b> not found in the file – kept at the end: ${rest.map(s=>esc(s.full_name)).join(', ')}`:''}</p>`; }; }
+$('#mkOrder').onclick=()=>{ const c=curClass('#mkClass'); arrangeOrder(c,MK.students,renderMarks); };
+$('#stOrder').onclick=()=>{ const g=$('#stGrade').value, sc=$('#stSec').value; const c=S.classes.find(x=>x.grade==g&&x.section===sc);
+  if(!c){ toast('Choose a Grade and a Section first.'); return; } arrangeOrder(c,ST.rows.filter(r=>r.cls.id===c.id&&r.status==='active').sort((a,b)=>(a.sl??9999)-(b.sl??9999)),renderStudents); };
 function stForm(r){ const cls=S.classes.filter(c=>!r||c.grade===r.cls.grade); const g=$('#stGrade').value, s=$('#stSec').value; const def=r?r.cls.id:(S.classes.find(c=>c.grade==g&&c.section===s)||S.classes.find(c=>c.grade==g))?.id;
   const opt=(v,cur)=>`<option ${v===cur?'selected':''}>${v}</option>`;
   return `<div class="row"><label class="field" style="flex:1">Student name<input id="sfN" value="${esc(r?.full_name||'')}" style="min-width:280px"></label><label class="field">SL No<input id="sfSl" inputmode="numeric" value="${esc(r?.sl??'')}" style="min-width:80px"></label></div>
@@ -1897,7 +1981,10 @@ $('#addStaffBtn').onclick=()=>{ const pw=tempPw();
       renderStaff(); setTimeout(()=>showShare('Account created ✓',name,email,pw2),50); }}]);
   setTimeout(()=>{ const r=$('#asRole'); if(r) r.onchange=()=>{ $('#asClsWrap').style.display=r.value==='teacher'?'':'none'; };
     const n=$('#asName'), u=$('#asEmail'); if(n&&u){ u.oninput=()=>{ u.dataset.touched='1'; }; n.oninput=()=>{ if(!u.dataset.touched) u.value=nameToUser(n.value); }; } },30); };
-$('#sfTbl').addEventListener('click',e=>{ const b=e.target.closest('[data-pwreset]'); if(!b) return; const tr=b.closest('tr'); const name=tr.children[0].textContent, email=tr.children[1].textContent; const pw=tempPw();
+$('#sfTbl').addEventListener('click',async e=>{ const rb=e.target.closest('[data-stfrm]'); if(rb){ const name=rb.closest('tr').children[0].textContent;
+    dialog('Remove staff account',`<p>Remove <b>${esc(name)}</b> permanently?</p><ul><li>The login is deleted – they can no longer sign in.</li><li><b>All marks, LSRW scores, plans and comments they entered stay.</b></li><li>This cannot be undone. To use the app again they need a new account.</li></ul>`,
+      [{label:'Cancel',cls:'alt'},{label:'🗑 Remove',run:async()=>{ try{ await manageStaff({action:'remove',user_id:rb.dataset.stfrm}); toast(`${name} removed. Marks kept.`); renderStaff(); }catch(err){ toast(err.message,5000); return true; } }}]); return; }
+  const b=e.target.closest('[data-pwreset]'); if(!b) return; const tr=b.closest('tr'); const name=tr.children[0].textContent, email=tr.children[1].textContent; const pw=tempPw();
   dialog('Reset password',`<p>Set a new temporary password for <b>${esc(name)}</b> (${esc(email)}). They will choose their own password at next sign-in.</p><label class="field">Temporary password<input id="rpPw" value="${pw}"></label>`,
     [{label:'Cancel',cls:'alt'},{label:'Reset password',run:async()=>{ const p2=$('#rpPw').value.trim(); if(p2.length<6){ toast('At least 6 characters.'); return true; }
       try{ await manageStaff({action:'reset',user_id:b.dataset.pwreset,password:p2}); }catch(err){ toast(err.message,6000); return true; }
@@ -1951,10 +2038,10 @@ async function renderStaff(){
       <td><button class="btn ghost" data-tnsave="${c.id}" ${ro?'disabled':''}>Save</button></td>
       <td style="text-align:left;white-space:normal">${(tc||[]).filter(x=>x.class_id===c.id).map(x=>`<span class="pill">${esc(sname[x.staff_id]||'')}</span>`).join(' ')||'<small style="color:var(--muted)">None – tick below</small>'}</td>
       <td><button class="btn alt" data-tnhist="${c.id}" style="min-height:32px;padding:4px 10px">History</button></td></tr>`).join('')||'<tr><td colspan="5">No divisions yet. Upload a name list first.</td></tr>'}</tbody>`;
-  $('#sfTbl').innerHTML=`<thead><tr><th class="nm">Name</th><th>Email</th><th>Role</th><th style="text-align:left">Classes (${esc(S.year.label)})</th><th>Password</th></tr></thead><tbody>${
+  $('#sfTbl').innerHTML=`<thead><tr><th class="nm">Name</th><th>Email</th><th>Role</th><th style="text-align:left">Classes (${esc(S.year.label)})</th><th>Password / Remove</th></tr></thead><tbody>${
     (staff||[]).sort((a,b)=>order[a.role]-order[b.role]).map(s=>`<tr><td class="nm">${esc(s.full_name)}</td><td>${esc(showLogin(s.email))}</td>
     <td>${s.id===S.me.id?`<span class="pill">${ROLE_LABEL[s.role]} (you)</span>`:`<select data-role="${s.id}">${['pending','teacher','hod','coordinator','disabled'].map(r=>`<option value="${r}" ${r===s.role?'selected':''}>${ROLE_LABEL[r]}</option>`).join('')}</select>`}</td>
-    <td style="text-align:left;white-space:normal">${s.role==='teacher'?S.classes.map(c=>`<label style="display:inline-flex;gap:3px;margin:2px 8px 2px 0;font-size:13px"><input type="checkbox" data-tc="${s.id}" value="${c.id}" ${has.has(s.id+'_'+c.id)?'checked':''}>${c.grade}${c.section}</label>`).join('')||'<small>Upload a name list first to create classes.</small>':['coordinator','hod'].includes(s.role)?'<small>All classes · full edit access</small>':'<small>Approve as teacher to assign classes</small>'}</td><td>${s.id===S.me.id?'':`<button class="btn ghost" data-pwreset="${s.id}" style="min-height:30px;padding:3px 10px">Reset</button>`}${s.must_change_password?'<br><small style="color:var(--warn)">temporary</small>':''}</td></tr>`).join('')}</tbody>`;
+    <td style="text-align:left;white-space:normal">${s.role==='teacher'?S.classes.map(c=>`<label style="display:inline-flex;gap:3px;margin:2px 8px 2px 0;font-size:13px"><input type="checkbox" data-tc="${s.id}" value="${c.id}" ${has.has(s.id+'_'+c.id)?'checked':''}>${c.grade}${c.section}</label>`).join('')||'<small>Upload a name list first to create classes.</small>':['coordinator','hod'].includes(s.role)?'<small>All classes · full edit access</small>':'<small>Approve as teacher to assign classes</small>'}</td><td style="white-space:nowrap">${s.id===S.me.id?'':s.role==='disabled'?(S.me.role==='coordinator'?`<button class="btn ghost" data-stfrm="${s.id}" style="min-height:30px;padding:3px 10px;color:var(--bad)" title="Delete this login. Marks stay.">🗑 Remove</button>`:'<small style="color:var(--muted)">Disabled</small>'):`<button class="btn ghost" data-pwreset="${s.id}" style="min-height:30px;padding:3px 10px">Reset</button>`}${s.must_change_password?'<br><small style="color:var(--warn)">temporary</small>':''}</td></tr>`).join('')}</tbody>`;
 }
 $('#dvTbl').addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.tnsave){ const id=+b.dataset.tnsave; const c=S.classes.find(x=>x.id===id); const v=$(`[data-tn="${id}"]`).value.trim();
@@ -1992,7 +2079,8 @@ async function renderReports(){
     const [m,k]=await Promise.all([sb.from('marks').select('*').in('student_id',ids).in('component_id',S.comps.map(x=>x.id)),
       sb.from('skill_scores').select('*').eq('year_id',S.year.id).in('student_id',ids)]);
     (m.data||[]).forEach(x=>RP.marks[x.student_id+'_'+x.component_id]=x); (k.data||[]).forEach(x=>(RP.sk[x.student_id]??=[]).push(x)); }
-  RP.comments={}; RP.term=$('#rpTerm').value;
+  RP.comments={}; RP.gt={}; RP.term=$('#rpTerm').value;
+  if(RP.students.length){ const {data:g}=await sb.from('gt_records').select('*').eq('year_id',S.year.id).in('student_id',RP.students.map(s=>s.id)); (g||[]).forEach(x=>RP.gt[x.student_id]=x); }
   if(RP.students.length){ const {data:cm}=await sb.from('report_comments').select('student_id,comment').eq('year_id',S.year.id).eq('term',RP.term).in('student_id',RP.students.map(s=>s.id));
     (cm||[]).forEach(x=>{ if(x.comment) RP.comments[x.student_id]=x.comment; }); }
   if(RP.ivY!==S.year.id){ try{ await loadIV(); RP.ivY=S.year.id; }catch(e){ console.warn('intervention data',e); } }
@@ -2022,6 +2110,11 @@ function rpComment(s,d){ if(RP.comments[s.id]!=null) return RP.comments[s.id]; c
   const p1=d.pct==null?`${fn} has started the year's English assessments.`:lv==='ae'?`${fn} has worked very well in English and is above expectations (${d.pct}%).`:lv==='me'?`${fn} is making steady progress in English and is meeting expectations (${d.pct}%).`:`${fn} is working towards the expected level in English (${d.pct}%) and will benefit from regular practice at home.`;
   const p2=sk.length>1?` ${fn}'s strongest skill is ${sk[0].name.toLowerCase()}; the next focus is ${sk.at(-1).name.toLowerCase()}.`:sk.length?` In ${sk[0].name.toLowerCase()}, ${fn} is ${EXPT[sk[0].exp].toLowerCase()}.`:'';
   return p1+p2+' Keep it up!'; }
+function rpGTHtml(s,n){ const r=RP.gt[s.id]; const notes=GT_MONTHS.filter(m=>r.notes?.[m]);
+  return `<h3>${n}. Enrichment · Gifted &amp; Talented</h3><table class="g"><tr><td style="text-align:left"><b>Talent area:</b> ${esc((r.areas||[]).join(', ')||'–')}</td></tr>
+   ${(r.activities||[]).length?`<tr><td style="text-align:left;font-size:9px"><b>Enrichment:</b> ${esc(r.activities.join(' · '))}</td></tr>`:''}
+   ${r.target?`<tr><td style="text-align:left"><b>Challenge target:</b> ${esc(r.target)}</td></tr>`:''}
+   ${notes.length?`<tr><td style="text-align:left;font-size:9px"><b>Achievements:</b> ${notes.map(m=>`${m}: ${esc(r.notes[m])}`).join(' · ')}</td></tr>`:''}</table>`; }
 const rpIV=s=>!!(IV.plans&&IV.plans[s.id]?.in_program&&IV.st&&IV.st[s.id]);
 function rpIVHtml(s){ const l=IV.st[s.id], p=IV.plans[s.id]||{}; let d; try{ d=reportData(l,RP.term); }catch(e){ return ''; }
   const f=v=>v==null?'—':v+'%';
@@ -2032,7 +2125,7 @@ function rpIVHtml(s){ const l=IV.st[s.id], p=IV.plans[s.id]||{}; let d; try{ d=r
    ${d.sk.filter(x=>x.b!=null||x.n!=null).map(x=>`<tr><td style="text-align:left"><b>${IVFN[x.f]}</b></td><td>${f(x.b)}</td><td>${f(x.n)}</td><td>${pts(x.b,x.n)}</td><td style="text-align:left;font-size:9px">${esc(nextStep(l,x.f,x))}</td></tr>`).join('')||'<tr><td colspan="5">Monthly entries will appear here once recorded.</td></tr>'}
    <tr><td style="text-align:left"><b>Overall</b></td><td>${f(d.r.b)}</td><td><b>${f(d.r.n)}</b></td><td>${pts(d.r.b,d.r.n)}</td><td style="text-align:left">${esc(progText(d.r))}</td></tr></table>`; }
 function rpPage(s,i){ const c=RP.cls, d=rpData(s); const t=$('#rpTerm'); const term=t.options[t.selectedIndex].text;
-  const LC={ae:'#CDEBD2',me:'#D3E4F5',be:'#F8D4D0'}; const iv=rpIV(s);
+  const LC={ae:'#CDEBD2',me:'#D3E4F5',be:'#F8D4D0'}; const iv=rpIV(s); const gtOn=!!(s.gt&&RP.gt?.[s.id]&&(RP.gt[s.id].areas?.length||RP.gt[s.id].activities?.length));
   return `<div class="pg"><div class="top"><img src="${LOGO}"><div class="sc"><h1>GRACE VALLEY INDIAN SCHOOL – AL AIN</h1><div>Department of English · CBSE · ADEK</div></div><div class="doc"><b>ENGLISH PROGRESS REPORT</b><span>${esc(S.year.label)} · ${esc(term)}</span></div></div>
   <table class="meta"><tr><td><b>Student:</b> ${esc(s.full_name)}</td><td><b>Grade &amp; Division:</b> ${c.grade} ${esc(c.section)}</td><td><b>SL No:</b> ${slOf(s,i)}</td><td><b>English Teacher:</b> ${esc(c.teacher_name||'')}</td></tr></table>
   <h3>1. Assessments (PA / TE)</h3><table class="g"><tr><th>Assessment</th>${d.mk.map(m=>`<th>${esc(m.code)}</th>`).join('')}<th>Overall</th></tr>
@@ -2043,7 +2136,8 @@ function rpPage(s,i){ const c=RP.cls, d=rpData(s); const t=$('#rpTerm'); const t
   <div class="two"><div><h3>3. Strengths</h3><ul>${d.strengths.map(x=>`<li>${esc(x)}</li>`).join('')||(d.skills.some(k=>k.avg!=null)?'<li>Shows effort in class; strengths will grow by practising the next steps.</li>':'<li>Will be shown once rubric marks are entered.</li>')}</ul></div>
    <div><h3>4. Next steps</h3><ul>${d.next.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>Keep reading every day and keep up the good work.</li>'}</ul></div></div>
   ${iv?rpIVHtml(s):''}
-  <h3>${iv?6:5}. Teacher's comment</h3><div class="cm">${esc(rpComment(s,d))}</div>
+  ${gtOn?rpGTHtml(s,iv?6:5):''}
+  <h3>${5+(iv?1:0)+(gtOn?1:0)}. Teacher's comment</h3><div class="cm">${esc(rpComment(s,d))}</div>
   <div class="key"><b>Key:</b> AE = Above Expectations (${Number(S.an.ae_pct)}%+) · ME = Meeting Expectations (${Number(S.an.me_pct)}%+) · Skills (/20): ${expRanges20().map(([e,lo,hi])=>`${EXPT[e]} ${lo}–${hi}`).join(' · ')}</div>
   <div class="sig"><div>English Teacher</div><div>English Coordinator</div><div>Parent / Guardian</div></div></div>`; }
 function rpPrint(list){ const w=window.open('','_blank'); if(!w){ toast('Allow pop-ups to print.'); return; }
@@ -2070,6 +2164,188 @@ async function rpSaveComment(s,v){ const {error}=await sb.from('report_comments'
   if(error){ toast('Not saved: '+error.message,5000); return false; } if(v) RP.comments[s.id]=v; else delete RP.comments[s.id]; return true; }
 $('#rpPrintAll').onclick=()=>{ if(!RP.students.length){ toast('No students in this class.'); return; } rpPrint(RP.students.map((s,i)=>[s,i])); };
 
+/* ---------- HOLISTIC DATA (shared by G&T and External Benchmarks) ---------- */
+async function loadHolistic(){
+  const y=S.year.id; const ids=new Set(S.classes.map(c=>c.id));
+  const [enr,mk,sc]=await Promise.all([
+    fetchAll(()=>sb.from('enrollments').select('class_id,roll_no,student_id,students!inner(id,full_name,gender,send,gt,status)').eq('year_id',y)),
+    S.comps.length?fetchAll(()=>sb.from('marks').select('student_id,component_id,score,absent').in('component_id',S.comps.map(c=>c.id))):[],
+    fetchAll(()=>sb.from('skill_scores').select('student_id,skill_code,total').eq('year_id',y))]);
+  const st={}; enr.filter(e=>e.students.status==='active'&&ids.has(e.class_id)).forEach(e=>st[e.student_id]={...e.students,sl:e.roll_no,cls:S.classes.find(c=>c.id===e.class_id),pa:[0,0],sk:{}});
+  const cm=Object.fromEntries(S.comps.map(c=>[c.id,c]));
+  mk.forEach(m=>{ const s=st[m.student_id]; if(!s||m.absent||m.score==null||!cm[m.component_id]) return; s.pa[0]+=Number(m.score); s.pa[1]+=mx(cm[m.component_id],s.cls.grade); });
+  sc.forEach(r=>{ const s=st[r.student_id]; if(!s||r.total==null) return; (s.sk[r.skill_code]??=[]).push(Number(r.total)); });
+  Object.values(st).forEach(s=>{ s.overall=s.pa[1]?Math.round(s.pa[0]/s.pa[1]*1000)/10:null;
+    s.skAvg={}; Object.entries(s.sk).forEach(([k,v])=>s.skAvg[k]=Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10); });
+  return Object.values(st).sort((a,b)=>a.cls.grade-b.cls.grade||a.cls.section.localeCompare(b.cls.section)||(a.sl??9999)-(b.sl??9999)||a.full_name.localeCompare(b.full_name));
+}
+function fillGS(gSel,sSel){ const grades=[...new Set(S.classes.map(c=>c.grade))].sort((a,b)=>a-b); const gv=$(gSel).value;
+  $(gSel).innerHTML='<option value="">All grades</option>'+grades.map(g=>`<option ${g==gv?'selected':''}>${g}</option>`).join('');
+  const g=$(gSel).value, sv=$(sSel).value; const secs=[...new Set(S.classes.filter(c=>!g||c.grade==g).map(c=>c.section))].sort();
+  $(sSel).innerHTML='<option value="">All sections</option>'+secs.map(x=>`<option ${x===sv?'selected':''}>${x}</option>`).join(''); }
+const inScope=(s,gSel,sSel)=>{ const g=$(gSel).value, sc=$(sSel).value; return (!g||s.cls.grade==g)&&(!sc||s.cls.section===sc); };
+const expChip20=v=>v==null?'<span style="color:#b0b8c4">–</span>':`<span class="chip" style="background:${EXPC[expOf(v)]}" title="${EXPT[expOf(v)]}">${v}</span>`;
+const pctChip=p=>p==null?'<span style="color:#b0b8c4">–</span>':`<span class="chip" style="background:${{ae:'#CDEBD2',me:'#D3E4F5',be:'#F8D4D0'}[lvl(p)]}">${p}%</span>`;
+
+/* ---------- GIFTED & TALENTED ---------- */
+const GT_AREAS=['Reading','Creative writing','Public speaking & debate','Spelling','Vocabulary','Drama & performance','Literature appreciation','Listening & comprehension'];
+const GT_ACTS=[
+ ['Depth & challenge',['Advanced reading list beyond grade level','Higher-order question cards (analyse, evaluate, create)','Independent research project with presentation','Curriculum compacting – extension tasks instead of practice already mastered','Literature circle / Socratic seminar leader']],
+ ['Reading & literature',['Author study and comparative review','Reading ambassador / book club leader','Critical review writing (books, films)','Poetry analysis and class anthology','Reading competitions (Arab Reading Challenge, school, national)']],
+ ['Writing',['Creative writing portfolio','Publish in the school magazine or newsletter','Writing competitions (essay, story, poetry)','Student journalist – school news reports','Persuasive writing on real-world issues','Script writing for assemblies or drama']],
+ ['Speaking & leadership',['Debate club / Model United Nations','Public speaking and elocution competitions','Assembly host / compère','Peer tutor or reading buddy for younger students','Student-led presentations (TED-style talks)','Interviews and podcast creation']],
+ ['Vocabulary & spelling',['Spell Bee – advanced word lists and competitions','Etymology and word-root challenges','Academic vocabulary journal (Tier 2/3 words)','Word games club – crosswords, Scrabble']],
+ ['Creative & cross-curricular',['Digital storytelling / short film','Blog or e-portfolio','Drama – role play, hot-seating, performance','Cross-curricular projects (UAE heritage, sustainability)']]];
+const GT_MONTHS=['Apr','May','Jun','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+let GT={rows:[],rec:{}};
+function gtAreasOf(s){ // areas where the student is Above expectations
+  const out=[]; if(s.overall!=null&&s.overall>=Number(S.an.ae_pct)) out.push('PA/TE');
+  S.skills.forEach(k=>{ const v=s.skAvg[k.code]; if(v!=null&&v/20*100>=Number(S.an.ae_pct)) out.push(k.name); }); return out; }
+const gtSuggested=s=>gtAreasOf(s).length>=2&&(s.overall==null||s.overall>=Number(S.an.me_pct));
+async function renderGT(){ fillGS('#gtGrade','#gtSec'); $('#gtTbl').innerHTML='<tr><td>Loading…</td></tr>';
+  GT.rows=await loadHolistic(); GT.rec={};
+  const ids=GT.rows.map(s=>s.id); for(let i=0;i<ids.length;i+=300){ const {data}=await sb.from('gt_records').select('*').eq('year_id',S.year.id).in('student_id',ids.slice(i,i+300)); (data||[]).forEach(r=>GT.rec[r.student_id]=r); }
+  drawGT(); }
+function gtList(){ const sh=$('#gtShow').value, q=$('#gtSearch').value.trim().toLowerCase();
+  return GT.rows.filter(s=>inScope(s,'#gtGrade','#gtSec')&&(sh==='all'||(sh==='gt'?s.gt:gtSuggested(s)))&&(!q||s.full_name.toLowerCase().includes(q))); }
+function drawGT(){ const scope=GT.rows.filter(s=>inScope(s,'#gtGrade','#gtSec')); const list=gtList(); const ro=readOnly()?'disabled':'';
+  const g=$('#gtGrade').value; const sks=S.skills.filter(k=>!g||(g>=k.grade_min&&g<=k.grade_max));
+  const nGT=scope.filter(s=>s.gt).length, nSug=scope.filter(s=>gtSuggested(s)).length, nNew=scope.filter(s=>gtSuggested(s)&&!s.gt).length;
+  $('#gtKpi').innerHTML=`<div><b>${scope.length}</b><span>Students in selection</span></div><div><b>${nGT}</b><span>On G&amp;T register (${scope.length?Math.round(nGT/scope.length*100):0}%)</span></div><div><b>${nSug}</b><span>Suggested ⭐ (AE in 2+ areas)</span></div><div><b style="color:${nNew?'#B7791F':'inherit'}">${nNew}</b><span>Suggested but not yet on the register</span></div><div><b>${scope.filter(s=>s.gt&&GT.rec[s.id]?.activities?.length).length}</b><span>G&amp;T with an enrichment plan</span></div>`;
+  $('#gtTbl').innerHTML=`<thead><tr><th>G&amp;T</th><th>SL</th><th class="nm">Student</th><th>Class</th><th>PA/TE %</th>${sks.map(k=>`<th title="${esc(k.name)} average /20">${esc(k.name.replace('Oral Reading','Oral Rdg').replace('Vocabulary','Vocab'))}</th>`).join('')}<th>AE areas</th><th style="text-align:left">Talent area · plan</th><th></th></tr></thead><tbody>${
+    list.map(s=>{ const A=gtAreasOf(s), sug=gtSuggested(s), r=GT.rec[s.id];
+      return `<tr class="${sug&&!s.gt?'gt-sug':''}"><td><button class="tg wide ${s.gt?'on g':''}" data-gtt="${s.id}" ${ro} title="${s.gt?'Remove from':'Add to'} the G&amp;T register">${s.gt?'★ Yes':'☆ Add'}</button></td><td>${s.sl??''}</td>
+      <td class="nm">${esc(s.full_name)}${sug?' <span title="Suggested: Above expectations in '+esc(A.join(', '))+'">⭐</span>':''}</td><td>${s.cls.grade}${esc(s.cls.section)}</td><td>${pctChip(s.overall)}</td>
+      ${sks.map(k=>`<td>${(s.cls.grade>=k.grade_min&&s.cls.grade<=k.grade_max)?expChip20(s.skAvg[k.code]):''}</td>`).join('')}
+      <td title="${esc(A.join(', '))}"><b>${A.length||''}</b></td>
+      <td style="text-align:left;white-space:normal;font-size:12.5px">${s.gt?(r?.areas?.length?`<b>${esc(r.areas.join(', '))}</b>`:'<span style="color:#B7791F">Choose talent area</span>')+(r?.activities?.length?`<br><small style="color:var(--muted)">${r.activities.length} enrichment activit${r.activities.length>1?'ies':'y'}${r.target?' · target set':''}</small>`:''):''}</td>
+      <td>${s.gt?`<button class="btn ghost" data-gtp="${s.id}" style="min-height:30px;padding:3px 10px">📋 Plan</button>`:''}</td></tr>`; }).join('')||`<tr><td colspan="${8+sks.length}">No students for this selection.</td></tr>`}</tbody>`;
+  $('#gtKey').innerHTML=`<b>Key:</b> PA/TE % – AE ${Number(S.an.ae_pct)}%+ green · ME ${Number(S.an.me_pct)}%+ blue · below ME red. Skills (average /20): ${expRanges20().map(([e,lo,hi])=>`<span class="chip" style="background:${EXPC[e]}">${EXPT[e]} ${lo}–${hi}</span>`).join(' ')}. ⭐ = suggested (Above expectations in 2 or more areas) – the teacher decides.`; }
+['#gtGrade','#gtSec','#gtShow'].forEach(x=>$(x).addEventListener('change',()=>{ if(x==='#gtGrade') fillGS('#gtGrade','#gtSec'); drawGT(); }));
+$('#gtSearch').addEventListener('input',drawGT);
+$('#gtTbl').addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return;
+  if(b.dataset.gtt){ const s=GT.rows.find(x=>x.id==b.dataset.gtt); const nv=!s.gt;
+    if(!nv&&!confirm(`Remove ${s.full_name} from the G&T register?\n(The enrichment plan is kept and comes back if you add them again.)`)) return;
+    b.disabled=true; const a=await rpc('set_student_flags',{p_student:s.id,p_year:S.year.id,p_gender:s.gender||null,p_send:!!s.send,p_gt:nv}); if(a.err){ b.disabled=false; return; }
+    s.gt=nv; if(nv&&!GT.rec[s.id]){ const {data}=await sb.from('gt_records').upsert({student_id:s.id,year_id:S.year.id},{onConflict:'student_id,year_id'}).select().maybeSingle(); if(data) GT.rec[s.id]=data; }
+    toast(`${s.full_name} ${nv?'added to':'removed from'} the G&T register.`); drawGT(); if(nv) gtPlan(s); return; }
+  if(b.dataset.gtp) gtPlan(GT.rows.find(x=>x.id==b.dataset.gtp)); });
+function gtPlan(s){ const r=GT.rec[s.id]||{areas:[],activities:[],notes:{}}; const A=gtAreasOf(s); const ro=readOnly();
+  const cb=(name,v,on)=>`<label class="gt-cb"><input type="checkbox" data-${name} value="${esc(v)}" ${on?'checked':''} ${ro?'disabled':''}> ${esc(v)}</label>`;
+  const notes=r.notes||{};
+  dialog(`G&T plan · ${s.full_name} · ${s.cls.grade}${s.cls.section}`,`
+    <p class="note">Above expectations in: <b>${esc(A.join(', ')||'– (teacher judgement)')}</b> · PA/TE ${s.overall??'–'}%</p>
+    <h3 class="gt-h">1. Talent area(s)</h3><div class="gt-grid">${GT_AREAS.map(a=>cb('gta',a,r.areas?.includes(a))).join('')}</div>
+    <h3 class="gt-h">2. Enrichment activities <small>(ADEK: challenge, depth, leadership)</small></h3>
+    ${GT_ACTS.map(([g,L])=>`<div class="gt-grp"><b>${g}</b><div class="gt-grid">${L.map(a=>cb('gtx',a,r.activities?.includes(a))).join('')}</div></div>`).join('')}
+    <h3 class="gt-h">3. Challenge target</h3><textarea id="gtTarget" rows="2" style="width:100%" placeholder="e.g. Write and publish 3 original short stories in the school magazine by February" ${ro?'disabled':''}>${esc(r.target||'')}</textarea>
+    <h3 class="gt-h">4. Monthly note</h3><div class="row" style="gap:8px"><select id="gtMon">${GT_MONTHS.map(m=>`<option>${m}</option>`).join('')}</select><input id="gtNote" style="flex:1" placeholder="What the student did / achieved this month" ${ro?'disabled':''}></div>
+    <div id="gtNotes" style="margin-top:6px;font-size:13px"></div>`,
+    [{label:'Close',cls:'alt'},...(ro?[]:[{label:'💾 Save plan',run:async()=>{
+      const m=$('#gtMon').value, nt=$('#gtNote').value.trim(); const n2={...notes}; if(nt) n2[m]=nt; else if($('#gtNote').dataset.had) delete n2[m];
+      const row={student_id:s.id,year_id:S.year.id,areas:[...document.querySelectorAll('[data-gta]:checked')].map(x=>x.value),activities:[...document.querySelectorAll('[data-gtx]:checked')].map(x=>x.value),target:$('#gtTarget').value.trim()||null,notes:n2};
+      const {data,error}=await sb.from('gt_records').upsert(row,{onConflict:'student_id,year_id'}).select().maybeSingle(); if(error){ toast('Not saved: '+error.message,5000); return true; }
+      GT.rec[s.id]=data||row; toast('G&T plan saved.'); drawGT(); }}])]);
+  const showNotes=()=>{ $('#gtNotes').innerHTML=GT_MONTHS.filter(m=>notes[m]).map(m=>`<div><b>${m}:</b> ${esc(notes[m])}</div>`).join('')||'<small style="color:var(--muted)">No monthly notes yet.</small>'; };
+  const pick=()=>{ const m=$('#gtMon').value; $('#gtNote').value=notes[m]||''; $('#gtNote').dataset.had=notes[m]?'1':''; };
+  $('#gtMon').onchange=pick; const cur=GT_MONTHS[[3,4,5,null,null,0,1,2,6,7,8,9][new Date().getMonth()]??0]; if(cur) $('#gtMon').value=cur; pick(); showNotes(); }
+$('#gtXls').onclick=async()=>{ const L=GT.rows.filter(s=>inScope(s,'#gtGrade','#gtSec')&&s.gt); if(!L.length){ toast('No G&T students in this selection.'); return; }
+  await xbook(`GVIS_GT_Register_${S.year.label}.xlsx`,[{name:'G&T Register',title:`Gifted & Talented Register · English · ${S.year.label}`,
+    head:['SL No','Student Name','Class','Gender','PA/TE %','AE areas','Talent area(s)','Enrichment activities','Challenge target','Monthly notes'],
+    rows:L.map(s=>{ const r=GT.rec[s.id]||{}; return [s.sl??'',s.full_name,`${s.cls.grade}${s.cls.section}`,s.gender||'',s.overall??'',gtAreasOf(s).join(', '),(r.areas||[]).join(', '),(r.activities||[]).join('; '),r.target||'',GT_MONTHS.filter(m=>r.notes?.[m]).map(m=>`${m}: ${r.notes[m]}`).join(' | ')]; }),
+    widths:[7,28,8,8,9,24,26,50,40,50],left:[1,5,6,7,8,9],
+    note:`Suggested = Above expectations (${Number(S.an.ae_pct)}%+) in 2 or more areas; final selection by the teacher. ADEK PS5: provision for gifted and talented students.`}]); };
+
+/* ---------- EXTERNAL BENCHMARKS (internal vs external) ---------- */
+let EX={tab:'cmp',tests:[],res:{},rows:[]};
+const EXTABS=[['cmp','Internal vs External'],['entry','Enter results'],['tests','Test settings']];
+const exLvl=(t,v)=>v==null?'':v>=Number(t.ae_min)?'ae':v>=Number(t.me_min)?'me':'be';
+const LIDX={be:0,me:1,ae:2};
+async function renderExt(){ fillGS('#exGrade','#exSec');
+  $('#exTabs').innerHTML=EXTABS.filter(([k])=>k!=='tests'||isCoord()).map(([k,l])=>`<button data-ext="${k}" class="${EX.tab===k?'on':''}">${l}</button>`).join('');
+  $('#exBody').innerHTML='<div class="card">Loading…</div>';
+  const {data:t}=await sb.from('ext_tests').select('*').order('sort'); EX.tests=t||[];
+  EX.rows=await loadHolistic(); EX.res={};
+  const ids=EX.rows.map(s=>s.id); for(let i=0;i<ids.length;i+=300){ const d=await fetchAll(()=>sb.from('ext_results').select('student_id,test,round,score').eq('year_id',S.year.id).in('student_id',ids.slice(i,i+300))); d.forEach(r=>EX.res[`${r.student_id}_${r.test}_${r.round}`]=Number(r.score)); }
+  drawExt(); }
+$('#exTabs').addEventListener('click',e=>{ const b=e.target.closest('[data-ext]'); if(!b) return; EX.tab=b.dataset.ext; document.querySelectorAll('#exTabs button').forEach(x=>x.classList.toggle('on',x===b)); drawExt(); });
+['#exGrade','#exSec','#exRound'].forEach(x=>$(x).addEventListener('change',()=>{ if(x==='#exGrade') fillGS('#exGrade','#exSec'); drawExt(); }));
+const exActive=()=>EX.tests.filter(t=>t.active);
+function drawExt(){ ({cmp:exCmp,entry:exEntry,tests:exTests})[EX.tab](); }
+function exStats(){ const rd=$('#exRound').value; const scope=EX.rows.filter(s=>inScope(s,'#exGrade','#exSec'));
+  return exActive().map(t=>{ const L=scope.filter(s=>EX.res[`${s.id}_${t.code}_${rd}`]!=null&&s.overall!=null);
+    const n=L.length, pc=f=>n?Math.round(L.filter(f).length/n*100):null;
+    const iME=pc(s=>s.overall>=Number(S.an.me_pct)), eME=pc(s=>EX.res[`${s.id}_${t.code}_${rd}`]>=Number(t.me_min));
+    const iAE=pc(s=>s.overall>=Number(S.an.ae_pct)), eAE=pc(s=>EX.res[`${s.id}_${t.code}_${rd}`]>=Number(t.ae_min));
+    const taken=scope.filter(s=>EX.res[`${s.id}_${t.code}_${rd}`]!=null).length;
+    return {t,n,taken,iME,eME,iAE,eAE,gME:n?iME-eME:null,gAE:n?iAE-eAE:null}; }); }
+const gapFlag=g=>g==null?'':Math.abs(g)<10?['#CDEBD2','🟢 Close'] :Math.abs(g)<=20?['#FCE9B8','🟡 Check']:['#F8D4D0','🔴 Big gap'];
+function exCmp(){ const rd=$('#exRound').value, R=exStats(); const has=R.filter(r=>r.n);
+  const mism=[]; EX.rows.filter(s=>inScope(s,'#exGrade','#exSec')&&s.overall!=null).forEach(s=>exActive().forEach(t=>{ const v=EX.res[`${s.id}_${t.code}_${rd}`]; if(v==null) return;
+    const il=lvl(s.overall), el=exLvl(t,v); const d=LIDX[il]-LIDX[el]; if(d) mism.push({s,t,v,il,el,d}); }));
+  mism.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)||b.d-a.d);
+  const big=mism.filter(m=>Math.abs(m.d)===2).length, hi=mism.filter(m=>m.d>0).length, lo=mism.filter(m=>m.d<0).length;
+  $('#exBody').innerHTML=`<div class="card"><h2>Internal vs External · ${rd==='B'?'Start of year':'End of year'}</h2>
+    <div class="sub">Internal = PA/TE overall % (ME ${Number(S.an.me_pct)}%+, AE ${Number(S.an.ae_pct)}%+). External = each test's own cut-offs (Test settings). Only students with <b>both</b> results are compared. Gap = internal % − external %.</div>
+    <div class="tblwrap"><table><thead><tr><th class="nm">External test</th><th>Students compared</th><th>Internal ME+</th><th>External ME+</th><th>Gap</th><th>Internal AE</th><th>External AE</th><th>Gap</th><th>Finding</th></tr></thead><tbody>${R.map(r=>{ const f=gapFlag(r.gME);
+      return `<tr><td class="nm"><b>${esc(r.t.name)}</b><br><small style="color:var(--muted)">${esc(r.t.scale)} · ME ≥ ${Number(r.t.me_min)} · AE ≥ ${Number(r.t.ae_min)}</small></td><td>${r.n}${r.taken>r.n?` <small>(of ${r.taken})</small>`:''}</td>
+      <td>${r.n?r.iME+'%':'–'}</td><td>${r.n?r.eME+'%':'–'}</td><td style="background:${f?f[0]:''}"><b>${r.n?(r.gME>0?'+':'')+r.gME:''}</b></td>
+      <td>${r.n?r.iAE+'%':'–'}</td><td>${r.n?r.eAE+'%':'–'}</td><td style="background:${gapFlag(r.gAE)?gapFlag(r.gAE)[0]:''}">${r.n?(r.gAE>0?'+':'')+r.gAE:''}</td>
+      <td style="text-align:left;white-space:normal;font-size:12.5px">${!r.n?'<span style="color:var(--muted)">No results entered</span>':`${f[1]} – ${r.gME>=10?'internal marks are <b>higher</b> than the external test: check marking is not too generous':r.gME<=-10?'internal marks are <b>lower</b> than the external test: check expectations are not too low or marking too strict':'internal and external results agree'}`}</td></tr>`; }).join('')}</tbody></table></div>
+    <p class="note">🟢 gap under 10 points · 🟡 10–20 · 🔴 over 20. ADEK expects internal assessment to be <b>valid and reliable</b> – close to external benchmarks.</p>
+    <div class="tools" style="margin-top:6px"><button class="btn alt" id="exXls">⬇ Comparison (Excel)</button></div></div>
+    <div class="grid2"><div class="card"><h2>ME+ % · internal vs external</h2><div class="chartbox"><canvas id="chExt"></canvas></div></div>
+    <div class="card"><h2>Key findings</h2><ul style="margin:0;padding-left:20px;line-height:1.7">${has.length?has.map(r=>`<li><b>${esc(r.t.code)}</b>: ${r.iME}% internal vs ${r.eME}% external meeting expectations (gap ${r.gME>0?'+':''}${r.gME}).</li>`).join('')+`<li>${mism.length} individual mismatches: <b>${hi}</b> higher in school marks, <b>${lo}</b> higher in the external test${big?`, <b style="color:#C53030">${big} by two levels</b> (e.g. AE internally but below ME externally)`:''}.</li>`:'<li>Enter external results in the “Enter results” tab to see findings.</li>'}</ul></div></div>
+    <div class="card"><h2>Students to check · mismatches</h2><div class="sub">Where the internal level (PA/TE) and the external level are different. Two-level gaps first. Use these for moderation of marking.</div>
+    <div class="tblwrap"><table><thead><tr><th>SL</th><th class="nm">Student</th><th>Class</th><th>Test</th><th>PA/TE %</th><th>Internal</th><th>External score</th><th>External</th><th>Direction</th></tr></thead><tbody>${mism.slice(0,300).map(m=>`<tr><td>${m.s.sl??''}</td><td class="nm">${esc(m.s.full_name)}</td><td>${m.s.cls.grade}${esc(m.s.cls.section)}</td><td>${esc(m.t.code)}</td><td>${m.s.overall}%</td><td>${lvChip(m.s.overall)}</td><td>${m.v}</td>
+      <td><span class="chip" style="background:${{ae:'#CDEBD2',me:'#D3E4F5',be:'#F8D4D0'}[m.el]}">${LVN[m.el]}</span></td><td style="background:${Math.abs(m.d)===2?'#F8D4D0':'#FCE9B8'}">${m.d>0?'▲ Higher in school':'▼ Higher in external'}${Math.abs(m.d)===2?' (2 levels)':''}</td></tr>`).join('')||'<tr><td colspan="9">No mismatches – or no results entered yet.</td></tr>'}</tbody></table></div></div>`;
+  if(typeof Chart!=='undefined'&&has.length) mkChart('chExt',{type:'bar',data:{labels:has.map(r=>r.t.code),datasets:[{label:'Internal ME+ %',data:has.map(r=>r.iME),backgroundColor:C_ME},{label:'External ME+ %',data:has.map(r=>r.eME),backgroundColor:C_B1}]},options:baseOpts()});
+  $('#exXls').onclick=()=>xbook(`GVIS_Internal_vs_External_${S.year.label}_${rd==='B'?'Start':'End'}.xlsx`,[
+    {name:'Comparison',title:`Internal vs External · English · ${S.year.label} · ${rd==='B'?'Start of year':'End of year'}${$('#exGrade').value?' · Grade '+$('#exGrade').value+($('#exSec').value||''):''}`,
+     head:['External test','Scale','Students compared','Internal ME+ %','External ME+ %','Gap ME','Internal AE %','External AE %','Gap AE','Finding'],
+     rows:R.map(r=>[r.t.name,r.t.scale,r.n,r.n?r.iME:'',r.n?r.eME:'',r.n?r.gME:'',r.n?r.iAE:'',r.n?r.eAE:'',r.n?r.gAE:'',r.n?gapFlag(r.gME)[1].replace(/^\S+ /,''):'No results']),
+     widths:[34,24,10,11,11,9,11,11,9,14],left:[0,1],fill:(i,c,v)=>(c===5||c===8)&&v!==''?gapFlag(Number(v))[0].slice(1):null,
+     note:'Gap = internal % − external %. Under 10 = close · 10–20 = check · over 20 = big gap (moderate the marking).'},
+    {name:'Mismatches',title:'Students to check · internal vs external level',head:['SL No','Student Name','Class','Test','PA/TE %','Internal level','External score','External level','Direction'],
+     rows:mism.map(m=>[m.s.sl??'',m.s.full_name,`${m.s.cls.grade}${m.s.cls.section}`,m.t.code,m.s.overall,LVN[lvl(m.s.overall)],m.v,LVN[m.el],(m.d>0?'Higher in school':'Higher in external')+(Math.abs(m.d)===2?' (2 levels)':'')]),
+     widths:[7,28,8,8,9,11,11,11,24],left:[1,8]}]); }
+function exEntry(){ const g=$('#exGrade').value, sc=$('#exSec').value, rd=$('#exRound').value; const c=S.classes.find(x=>x.grade==g&&x.section===sc); const T=exActive(); const ro=readOnly()?'disabled':'';
+  if(!c){ $('#exBody').innerHTML='<div class="card"><p>Choose a <b>Grade</b> and a <b>Section</b> above to enter external results for one division.</p></div>'; return; }
+  const L=EX.rows.filter(s=>s.cls.id===c.id);
+  $('#exBody').innerHTML=`<div class="card"><h2>Enter external results · ${classLabel(c)} · ${rd==='B'?'Start of year':'End of year'}</h2>
+    <div class="sub">Type the score as reported by the test (SAS for GL PTE / CAT4, % for others). It saves automatically. Leave blank if the student did not take the test.</div>
+    <div class="tools" style="margin-bottom:8px"><button class="btn ghost" id="exTpl">⬇ Excel template</button><label class="btn ghost" style="display:inline-flex;align-items:center">⬆ Import Excel<input type="file" id="exImp" accept=".xlsx,.xls,.csv" hidden></label></div>
+    <div class="tblwrap"><table id="exTbl"><thead><tr><th>SL</th><th class="nm">Student</th><th>PA/TE %</th>${T.map(t=>`<th title="${esc(t.name)} · ${esc(t.scale)}">${esc(t.code)}<br><small>${esc(t.scale.replace('Standard Age Score','SAS'))}</small></th>`).join('')}</tr></thead><tbody>${
+      L.map(s=>`<tr data-s="${s.id}"><td>${s.sl??''}</td><td class="nm">${esc(s.full_name)}</td><td>${pctChip(s.overall)}</td>${T.map(t=>{ const v=EX.res[`${s.id}_${t.code}_${rd}`];
+        return `<td><input data-t="${t.code}" inputmode="decimal" value="${v??''}" class="${v!=null?'saved':''}" style="width:70px;background:${v!=null?{ae:'#CDEBD2',me:'#D3E4F5',be:'#F8D4D0'}[exLvl(t,v)]:''}" ${ro}></td>`; }).join('')}</tr>`).join('')||'<tr><td colspan="9">No students.</td></tr>'}</tbody></table></div></div>`;
+  gridKeys($('#exTbl'));
+  $('#exTbl').addEventListener('change',async e=>{ const i=e.target; if(i.tagName!=='INPUT') return; const sid=+i.closest('tr').dataset.s, t=EX.tests.find(x=>x.code===i.dataset.t), v=i.value.trim(); const k=`${sid}_${t.code}_${rd}`;
+    if(v===''){ const {error}=await sb.from('ext_results').delete().eq('student_id',sid).eq('year_id',S.year.id).eq('test',t.code).eq('round',rd); if(error){ toast(error.message); return; } delete EX.res[k]; i.style.background=''; i.classList.remove('saved'); $('#exState').textContent='✓ Saved'; return; }
+    const n=Number(v); if(isNaN(n)||n<0||n>Number(t.max_score)){ i.classList.add('bad'); toast(`${t.code}: enter 0–${Number(t.max_score)}`); return; }
+    const {error}=await sb.from('ext_results').upsert({student_id:sid,year_id:S.year.id,test:t.code,round:rd,score:n},{onConflict:'student_id,year_id,test,round'});
+    if(error){ i.classList.add('bad'); toast('Not saved: '+error.message); return; }
+    EX.res[k]=n; i.classList.remove('bad'); i.classList.add('saved'); i.style.background={ae:'#CDEBD2',me:'#D3E4F5',be:'#F8D4D0'}[exLvl(t,n)]; $('#exState').textContent='✓ All changes saved'; });
+  $('#exTpl').onclick=()=>xbook(`GVIS_External_G${c.grade}${c.section}_${rd==='B'?'Start':'End'}_TEMPLATE.xlsx`,[{name:'External',title:`External results · Grade ${c.grade}${c.section} · ${rd==='B'?'Start of year':'End of year'} · ${S.year.label}`,
+    head:['SL No','Student Name',...T.map(t=>`${t.code} (${t.scale.replace('Standard Age Score','SAS')})`)],rows:L.map(s=>[s.sl??'',s.full_name,...T.map(t=>EX.res[`${s.id}_${t.code}_${rd}`]??'')]),
+    widths:[7,30,...T.map(()=>14)],input:T.map((_,k)=>k+2),note:'Type each score as reported by the test. Keep SL No and names as they are, then use “Import Excel”. Leave blank if not taken.'}]);
+  $('#exImp').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; const all0=await readSheet(f); const bad=fileCheck(all0,f.name,c); if(bad) return blockImport(bad);
+    const rows=all0.slice(findHeader(all0)); const head=rows[0].map(x=>String(x).trim().toUpperCase()); const col=T.map(t=>head.findIndex(h=>h.startsWith(t.code+' ')||h===t.code));
+    const ups=[], probs=[]; rows.slice(1).forEach((r,ix)=>{ if(String(r[1]??'').trim()==='') return; const s=matchRow(L,r); if(!s){ probs.push(`Row ${ix+2}: “${esc(r[1])}” is not in ${classLabel(c)}`); return; }
+      T.forEach((t,k)=>{ if(col[k]<0) return; const v=String(r[col[k]]??'').trim(); if(v==='') return; const n=Number(v); if(isNaN(n)||n<0||n>Number(t.max_score)){ probs.push(`Row ${ix+2} ${esc(s.full_name)} ${t.code}: “${esc(v)}” is not 0–${Number(t.max_score)}`); return; }
+        ups.push({student_id:s.id,year_id:S.year.id,test:t.code,round:rd,score:n}); }); });
+    dialog('Import external results · preview',`<p><b>${ups.length}</b> results ready for <b>${classLabel(c)}</b> (${rd==='B'?'Start':'End'} of year).</p>${probs.length?`<p class="err"><b>${probs.length} problem(s) – skipped:</b></p><ul>${probs.slice(0,50).map(p=>`<li>${p}</li>`).join('')}</ul>`:'<p style="color:var(--ok)">No problems found.</p>'}`,
+      [{label:'Cancel',cls:'alt'},{label:'Import',run:async()=>{ if(!ups.length) return; const {error}=await sb.from('ext_results').upsert(ups,{onConflict:'student_id,year_id,test,round'}); if(error){ toast(error.message); return true; } toast(`${ups.length} results imported.`); renderExt(); }}]); }; }
+function exTests(){ const ro=!isCoord()||readOnly();
+  $('#exBody').innerHTML=`<div class="card"><h2>Test settings</h2><div class="sub">Cut-off scores decide when an external result counts as Meeting (ME) or Above (AE) expectations. Defaults: SAS tests ME ≥ 89 (stanine 4+), AE ≥ 112 (stanine 7+); % tests ME ≥ 50, AE ≥ 75. <b>Confirm these with SLT</b> and change them here if your school uses different cut-offs.</div>
+    <div class="tblwrap"><table id="exTT"><thead><tr><th>Code</th><th class="nm">Test name</th><th>Scale</th><th>ME from</th><th>AE from</th><th>Max score</th><th>In use</th><th></th></tr></thead><tbody>${EX.tests.map(t=>`<tr data-c="${t.code}"><td><b>${esc(t.code)}</b></td>
+      <td><input data-f="name" value="${esc(t.name)}" style="width:260px;text-align:left" ${ro?'disabled':''}></td><td><input data-f="scale" value="${esc(t.scale)}" style="width:180px;text-align:left" ${ro?'disabled':''}></td>
+      <td><input data-f="me_min" value="${Number(t.me_min)}" style="width:70px" ${ro?'disabled':''}></td><td><input data-f="ae_min" value="${Number(t.ae_min)}" style="width:70px" ${ro?'disabled':''}></td><td><input data-f="max_score" value="${Number(t.max_score)}" style="width:70px" ${ro?'disabled':''}></td>
+      <td><input type="checkbox" data-f="active" ${t.active?'checked':''} ${ro?'disabled':''} style="width:18px;height:18px;min-width:0"></td><td><button class="btn ghost" data-exsave="${t.code}" ${ro?'disabled':''}>Save</button></td></tr>`).join('')}</tbody></table></div></div>`;
+  $('#exTT').addEventListener('click',async e=>{ const b=e.target.closest('[data-exsave]'); if(!b) return; const tr=b.closest('tr'); const g=f=>tr.querySelector(`[data-f="${f}"]`);
+    const row={name:g('name').value.trim(),scale:g('scale').value.trim(),me_min:Number(g('me_min').value),ae_min:Number(g('ae_min').value),max_score:Number(g('max_score').value),active:g('active').checked};
+    if(!row.name||[row.me_min,row.ae_min,row.max_score].some(isNaN)||row.ae_min<row.me_min||row.max_score<row.ae_min){ toast('Check the numbers: ME ≤ AE ≤ Max.'); return; }
+    const {error}=await sb.from('ext_tests').update(row).eq('code',b.dataset.exsave); if(error){ toast(error.message); return; } Object.assign(EX.tests.find(t=>t.code===b.dataset.exsave),row); toast('Saved.'); }); }
+
 /* ---------- AUTOMATIC BACKUPS (private storage, monthly) ---------- */
 async function renderAutoBk(){ const t=$('#abList'); if(!t) return; t.innerHTML='<tr><td>Loading…</td></tr>';
   const {data,error}=await sb.storage.from('backups').list('',{limit:200,sortBy:{column:'name',order:'desc'}});
@@ -2091,13 +2367,15 @@ $('#abNow').onclick=async()=>{ $('#abNow').disabled=true; $('#abState').textCont
 /* ---------- FULL BACKUP ---------- */
 $('#bkBtn').onclick=async()=>{ const y=S.year.id; $('#bkState').textContent='Collecting data…';
   try{
-  const [enr,mk,sc,ip,ie,st]=await Promise.all([
+  const [enr,mk,sc,ip,ie,st,gtr,exr]=await Promise.all([
     fetchAll(()=>sb.from('enrollments').select('class_id,roll_no,student_id,students!inner(*)').eq('year_id',y)),
     S.comps.length?fetchAll(()=>sb.from('marks').select('*').in('component_id',S.comps.map(c=>c.id))):[],
     fetchAll(()=>sb.from('skill_scores').select('*').eq('year_id',y)),
     fetchAll(()=>sb.from('intervention_plans').select('*').eq('year_id',y)),
     fetchAll(()=>sb.from('iv_entries').select('*').eq('year_id',y)),
-    sb.from('staff').select('*').then(r=>r.data||[])]);
+    sb.from('staff').select('*').then(r=>r.data||[]),
+    fetchAll(()=>sb.from('gt_records').select('*').eq('year_id',y)),
+    fetchAll(()=>sb.from('ext_results').select('*').eq('year_id',y))]);
   const cm=Object.fromEntries(S.classes.map(c=>[c.id,c])); const stu={};
   enr.forEach(e=>stu[e.student_id]={...e.students,sl:e.roll_no,cls:cm[e.class_id]});
   const byCls=(a,b)=>(a.cls?.grade-b.cls?.grade)||String(a.cls?.section).localeCompare(b.cls?.section)||(a.sl??999)-(b.sl??999);
@@ -2116,6 +2394,10 @@ $('#bkBtn').onclick=async()=>{ const y=S.year.id; $('#bkState').textContent='Col
     rows:ip.filter(p=>stu[p.student_id]).map(p=>[cl(p.student_id),nm(p.student_id),p.in_program?'Yes':'',p.tier?`Tier ${p.tier}`:'',p.status,p.entry_date||'',p.entry_reason||'',p.target||'',p.strategies||'',p.review_date||'',p.exit_date||'',p.parent_notes||'',p.notes||''])},
    {name:'Intervention Monthly',title:'Intervention monthly entries',head:['Class','Student Name','Month','Listening','Speaking','Reading','Writing','Vocabulary','Sessions','Observation'],widths:[7,26,8,10,10,10,10,11,9,40],wrap:[9],left:[1],
     rows:ie.filter(r=>stu[r.student_id]).map(r=>[cl(r.student_id),nm(r.student_id),r.month,r.l??'',r.s??'',r.r??'',r.w??'',r.vocab??'',r.sessions??'',r.obs||''])},
+   {name:'G&T Register',title:'Gifted & Talented register',head:['Class','Student Name','Talent area(s)','Enrichment activities','Challenge target','Monthly notes'],widths:[7,26,26,50,40,50],wrap:[3,4,5],left:[1,2],
+    rows:gtr.filter(r=>stu[r.student_id]?.gt).map(r=>[cl(r.student_id),nm(r.student_id),(r.areas||[]).join(', '),(r.activities||[]).join('; '),r.target||'',Object.entries(r.notes||{}).map(([m,v])=>`${m}: ${v}`).join(' | ')])},
+   {name:'External Results',title:'External benchmark results',head:['Class','Student Name','Test','Round','Score'],widths:[7,28,10,14,9],left:[1],
+    rows:exr.filter(r=>stu[r.student_id]).map(r=>[cl(r.student_id),nm(r.student_id),r.test,r.round==='B'?'Start of year':'End of year',Number(r.score)])},
    {name:'Staff',title:'Staff accounts',head:['Name','Email','Role'],widths:[28,34,16],left:[0,1],freezeCols:1,rows:st.map(x=>[x.full_name,x.email,x.role])},
    {name:'Settings',title:'Settings',head:['Setting','Value'],widths:[34,80],left:[0,1],freezeCols:1,rows:[
      ...S.comps.map(c=>[`${c.code} max (Grades 3–5 / 6–12)`,`${Number(c.max_marks_g3_5??c.max_marks)} / ${Number(c.max_marks)}`]),
