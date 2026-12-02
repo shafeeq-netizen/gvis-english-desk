@@ -2337,14 +2337,19 @@ function exEntry(){ const g=$('#exGrade').value, sc=$('#exSec').value, rd=$('#ex
       [{label:'Cancel',cls:'alt'},{label:'Import',run:async()=>{ if(!ups.length) return; const {error}=await sb.from('ext_results').upsert(ups,{onConflict:'student_id,year_id,test,round'}); if(error){ toast(error.message); return true; } toast(`${ups.length} results imported.`); renderExt(); }}]); }; }
 function exTests(){ const ro=!isCoord()||readOnly();
   $('#exBody').innerHTML=`<div class="card"><h2>Test settings</h2><div class="sub">Cut-off scores decide when an external result counts as Meeting (ME) or Above (AE) expectations. Defaults: SAS tests ME ≥ 89 (stanine 4+), AE ≥ 112 (stanine 7+); % tests ME ≥ 50, AE ≥ 75. <b>Confirm these with SLT</b> and change them here if your school uses different cut-offs.</div>
-    <div class="tblwrap"><table id="exTT"><thead><tr><th>Code</th><th class="nm">Test name</th><th>Scale</th><th>ME from</th><th>AE from</th><th>Max score</th><th>In use</th><th></th></tr></thead><tbody>${EX.tests.map(t=>`<tr data-c="${t.code}"><td><b>${esc(t.code)}</b></td>
+    <div class="tblwrap"><table id="exTT"><thead><tr><th>Code</th><th class="nm">Test name</th><th>Scale</th><th>ME from</th><th>AE from</th><th>Max score</th><th>In use<br><small style="font-weight:400">(saves on tick)</small></th><th></th></tr></thead><tbody>${EX.tests.map(t=>`<tr data-c="${t.code}"><td><b>${esc(t.code)}</b></td>
       <td><input data-f="name" value="${esc(t.name)}" style="width:260px;text-align:left" ${ro?'disabled':''}></td><td><input data-f="scale" value="${esc(t.scale)}" style="width:180px;text-align:left" ${ro?'disabled':''}></td>
       <td><input data-f="me_min" value="${Number(t.me_min)}" style="width:70px" ${ro?'disabled':''}></td><td><input data-f="ae_min" value="${Number(t.ae_min)}" style="width:70px" ${ro?'disabled':''}></td><td><input data-f="max_score" value="${Number(t.max_score)}" style="width:70px" ${ro?'disabled':''}></td>
       <td><input type="checkbox" data-f="active" ${t.active?'checked':''} ${ro?'disabled':''} style="width:18px;height:18px;min-width:0"></td><td><button class="btn ghost" data-exsave="${t.code}" ${ro?'disabled':''}>Save</button></td></tr>`).join('')}</tbody></table></div></div>`;
   $('#exTT').addEventListener('click',async e=>{ const b=e.target.closest('[data-exsave]'); if(!b) return; const tr=b.closest('tr'); const g=f=>tr.querySelector(`[data-f="${f}"]`);
     const row={name:g('name').value.trim(),scale:g('scale').value.trim(),me_min:Number(g('me_min').value),ae_min:Number(g('ae_min').value),max_score:Number(g('max_score').value),active:g('active').checked};
     if(!row.name||[row.me_min,row.ae_min,row.max_score].some(isNaN)||row.ae_min<row.me_min||row.max_score<row.ae_min){ toast('Check the numbers: ME ≤ AE ≤ Max.'); return; }
-    const {error}=await sb.from('ext_tests').update(row).eq('code',b.dataset.exsave); if(error){ toast(error.message); return; } Object.assign(EX.tests.find(t=>t.code===b.dataset.exsave),row); toast('Saved.'); }); }
+    const {error}=await sb.from('ext_tests').update(row).eq('code',b.dataset.exsave); if(error){ toast(error.message); return; } Object.assign(EX.tests.find(t=>t.code===b.dataset.exsave),row); toast('Saved.'); });
+  // "In use" saves straight away (no Save button needed); at least one test must stay in use
+  $('#exTT').addEventListener('change',async e=>{ const cb=e.target; if(cb.dataset.f!=='active') return; const code=cb.closest('tr').dataset.c;
+    if(!cb.checked&&EX.tests.filter(t=>t.active&&t.code!==code).length===0){ cb.checked=true; toast('Keep at least one test in use.'); return; }
+    const {error}=await sb.from('ext_tests').update({active:cb.checked}).eq('code',code); if(error){ cb.checked=!cb.checked; toast(error.message); return; }
+    EX.tests.find(t=>t.code===code).active=cb.checked; toast(`${code} ${cb.checked?'switched ON':'switched OFF'} – saved.`); }); }
 
 /* ---------- AUTOMATIC BACKUPS (private storage, monthly) ---------- */
 async function renderAutoBk(){ const t=$('#abList'); if(!t) return; t.innerHTML='<tr><td>Loading…</td></tr>';
